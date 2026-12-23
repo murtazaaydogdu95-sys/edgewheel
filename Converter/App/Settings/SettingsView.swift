@@ -240,6 +240,10 @@ struct SettingsView: View {
                 Text("Used by PDF → PNG, JPEG, HEIC and TIFF.")
                     .font(.callout).foregroundStyle(.secondary)
             }
+            Section("PDF → Word") {
+                Text("Keeps the text, with bold, italic, sizes and page breaks. Tables, columns, images and forms may be lost. Scanned pages have no text; use Recognize Text for those.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
         }
         .formStyle(.grouped)
     }

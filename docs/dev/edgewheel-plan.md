@@ -1,6 +1,6 @@
 # EdgeWheel plan (phase 0)
 
-Status: phases 1 to 3 are built. Phases 1 and 2 passed their hands-on tests; phase 3 waits for one. The corner trigger is still open, pending one trackpad measurement.
+Status: phases 1 to 4 are built. Phases 1 and 2 passed their hands-on tests; phases 3 and 4 wait for one. The corner trigger is still open, pending one trackpad measurement.
 
 ## Baseline
 
@@ -122,6 +122,14 @@ Each breaks a requirement: selection unchanged, no lost clicks, no noticeable de
 - Besides left, right, Return and Escape, up and down switch rings, because the keyboard has no scroll. Any other key closes the wheel, so typing never disappears into it for long.
 - Still to be measured by hand: that a hold gives no click with tap to click on.
 
+## Phase 4 notes
+
+- Lines are joined only when the next word would not have fitted on the line, the spacing is normal and the line is long enough. When in doubt a line stays its own paragraph.
+- A visible hyphen at a line end stays ("treat-ment"), because it may belong to the word. Only soft hyphens are removed.
+- Text colours are dropped: white text on a dark PDF background would be invisible in Word.
+- Tried on six PDFs from other producers that ship with macOS, Xcode and Homebrew (411 pages): no characters lost compared with what PDFKit reads, under a second each.
+- Not opened in Microsoft Word itself.
+
 ## Risks
 
 | Risk | Handling |
@@ -135,6 +143,6 @@ Each breaks a requirement: selection unchanged, no lost clicks, no noticeable de
 
 ## Open decisions
 
-1. PDFs that open without a password but forbid copying: refuse (recommended) or convert.
+None.
 
-Settled: the corner wheel opens by holding a finger still for 0.4 s, chosen by the user; no clicks are suppressed. XcodeGen is installed, and local builds use the Apple Development identity through the untracked `Converter/Signing.local.xcconfig`.
+Settled: PDFs that open without a password but forbid copying are refused. the corner wheel opens by holding a finger still for 0.4 s, chosen by the user; no clicks are suppressed. XcodeGen is installed, and local builds use the Apple Development identity through the untracked `Converter/Signing.local.xcconfig`.

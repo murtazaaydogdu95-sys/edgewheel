@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// ConverterCore's converters plus the app's own, which need AppKit.
     private(set) lazy var registry = ConverterRegistry(ConverterRegistry.standard.everything + [
         RichTextPDFConverter(),
+        PDFToWordConverter(),
         CustomCropTool { [weak self] inputs in self?.cropEditor.open(inputs) },
     ])
     private(set) lazy var cropEditor = CropEditorController(queue: queue)

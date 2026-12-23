@@ -12,7 +12,11 @@ To use the wheel without dragging, select files in Finder and rest one finger in
 trackpad's top left corner for a moment (Settings › Corner Wheel). This needs
 permission to ask Finder what is selected.
 
-**Early development.** PDF to Word is planned but not built yet. See the
+PDF to Word keeps the text, with bold, italic, sizes, paragraphs and page breaks. It is
+not a copy of the layout: tables, columns, images and forms may be lost. Scanned,
+password-protected and copy-protected PDFs are refused with an explanation.
+
+**Early development.** See the
 [plan](docs/dev/edgewheel-plan.md).
 
 ## Building
