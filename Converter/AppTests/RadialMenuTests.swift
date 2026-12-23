@@ -29,7 +29,7 @@ final class RadialGeometryTests: XCTestCase {
     func testCentreRingAndOutside() {
         XCTAssertEqual(g.hit(CGPoint(x: 5, y: 10), count: 6), .center)
         XCTAssertEqual(g.hit(CGPoint(x: 0, y: g.outerRadius + 3), count: 6), .slice(0), "the gap counts as the ring")
-        XCTAssertEqual(g.hit(CGPoint(x: 0, y: 180), count: 6), .outside, "no sub-ring open")
+        XCTAssertEqual(g.hit(CGPoint(x: 0, y: (g.subInnerRadius + g.subOuterRadius) / 2), count: 6), .outside, "no sub-ring open")
         XCTAssertEqual(g.hit(CGPoint(x: 0, y: 100), count: 0), .outside)
     }
 

@@ -248,6 +248,8 @@ final class RadialDropView: NSView {
     /// An arrow key asks for another ring (click mode only).
     var onStepRing: ((Int) -> Void)?
     var inputMode: RadialPanel.InputMode = .drag
+    /// The pointer in window coordinates; tests put it somewhere fixed.
+    lazy var pointer: () -> NSPoint? = { [weak self] in self?.window?.mouseLocationOutsideOfEventStream }
     private var pressed = false
     private let model: RadialMenuModel
     private var dwellTask: Task<Void, Never>?
@@ -342,8 +344,8 @@ final class RadialDropView: NSView {
 
     /// The files arrived under a pointer that may already rest on a slice.
     func refreshHover() {
-        guard inputMode == .click, let window else { return }
-        point(at: ringPoint(for: window.mouseLocationOutsideOfEventStream), allowDwell: true)
+        guard inputMode == .click, let location = pointer() else { return }
+        point(at: ringPoint(for: location), allowDwell: true)
         if model.hit == .center { model.clearHover() } // it opened there; don't say "Cancel" yet
     }
 

@@ -7,14 +7,17 @@ import Foundation
 /// centred at the top. Points are relative to the ring's centre with y up
 /// (AppKit's convention). The SwiftUI view, which has y down, flips y.
 struct RadialGeometry: Equatable {
-    var innerRadius: CGFloat = 54
-    var outerRadius: CGFloat = 148
-    var subInnerRadius: CGFloat = 154
-    var subOuterRadius: CGFloat = 220
+    /// Makes the whole wheel, text included, larger or smaller.
+    static let scale: CGFloat = 1.25
+
+    var innerRadius: CGFloat = 54 * scale
+    var outerRadius: CGFloat = 148 * scale
+    var subInnerRadius: CGFloat = 154 * scale
+    var subOuterRadius: CGFloat = 220 * scale
     /// Widest a sub-ring slice may be (about 28°).
     var maxSubSpan: Double = .pi / 6.5
     /// Extra reach beyond the sub-ring that still counts as inside it.
-    var subSlack: CGFloat = 16
+    var subSlack: CGFloat = 16 * scale
 
     /// Side of the square window that holds the ring and its sub-ring.
     var panelSide: CGFloat { 2 * (subOuterRadius + subSlack) }

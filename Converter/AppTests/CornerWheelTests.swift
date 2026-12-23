@@ -58,6 +58,7 @@ final class CornerWheelTests: XCTestCase {
         (edges, input, permission) = makeEdges(defaults: defaults)
         (corner, finder, panel) = makeCorner(edges: edges, showMessage: { [unowned self] in messages.append($0) })
         panel.onPick = { [unowned self] target, inputs in picked.append((target.id, inputs.map(\.url.lastPathComponent))) }
+        panel.dropView.pointer = { nil } // not wherever the real one is
         finder.result = .success([photo])
         edges.activate()
     }
@@ -222,6 +223,13 @@ final class CornerWheelTests: XCTestCase {
             XCTAssertFalse(panel.isVisible)
         }
         XCTAssertTrue(picked.isEmpty)
+    }
+
+    func testFilesArrivingUnderARestingPointerSelectItsSlice() async {
+        let half = panel.model.geometry.panelSide / 2
+        panel.dropView.pointer = { NSPoint(x: half, y: half + 100) }
+        await open()
+        XCTAssertEqual(panel.model.hit, .slice(0))
     }
 
     func testClickingAGroupOpensItAndAMemberIsChosen() async throws {

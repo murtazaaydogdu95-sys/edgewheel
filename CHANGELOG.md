@@ -8,4 +8,5 @@
   turned on in Settings › Edges, and paused while a mouse button is down or the wheel is open.
 - Corner wheel: rest a finger in the trackpad's top left corner to open the wheel for the
   files selected in Finder, then click or use the keyboard. Off until turned on.
+- The wheel is 25% larger, text included.
 - Added both projects' licenses to the app, under **Third-Party Notices** in the menu.

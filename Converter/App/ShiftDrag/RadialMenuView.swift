@@ -11,9 +11,11 @@ struct RadialMenuView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Space between the ring's inner edge and the centre disc.
-    static let centerGap: CGFloat = 6
+    static let centerGap: CGFloat = 6 * scale
     /// How far the selection pill sits inside its slice.
-    static let selectionInset: CGFloat = 4
+    static let selectionInset: CGFloat = 4 * scale
+
+    private static let scale = RadialGeometry.scale
 
     private var geometry: RadialGeometry { model.geometry }
 
@@ -71,14 +73,14 @@ struct RadialMenuView: View {
             if count > 1 {
                 let angle = mid - span / 2
                 var line = Path()
-                line.move(to: RadialGeometry.viewPoint(angle: angle, radius: geometry.innerRadius + 10, center: center))
-                line.addLine(to: RadialGeometry.viewPoint(angle: angle, radius: geometry.outerRadius - 10, center: center))
+                line.move(to: RadialGeometry.viewPoint(angle: angle, radius: geometry.innerRadius + 10 * Self.scale, center: center))
+                line.addLine(to: RadialGeometry.viewPoint(angle: angle, radius: geometry.outerRadius - 10 * Self.scale, center: center))
                 context.stroke(line, with: .color(divider), lineWidth: 1)
             }
             drawLabel(slice.title, symbol: slice.symbol, chevron: slice.isGroup,
                       at: RadialGeometry.viewPoint(angle: mid, radius: labelRadius, center: center),
-                      width: min(92, CGFloat(span) * labelRadius - 4), onAccent: isHit && !slice.isGroup,
-                      fontSize: count > 10 ? 11 : 11.5, in: &context)
+                      width: min(92 * Self.scale, CGFloat(span) * labelRadius - 4), onAccent: isHit && !slice.isGroup,
+                      fontSize: (count > 10 ? 11 : 11.5) * Self.scale, in: &context)
         }
     }
 
@@ -88,7 +90,7 @@ struct RadialMenuView: View {
         let inset = Self.selectionInset
         let angularInset = Double(inset / ((inner + outer) / 2))
         return BandShape.path(center: center, inner: inner + inset, outer: outer - inset,
-                              from: mid - span / 2 + angularInset, to: mid + span / 2 - angularInset, corner: 12)
+                              from: mid - span / 2 + angularInset, to: mid + span / 2 - angularInset, corner: 12 * Self.scale)
     }
 
     private func drawSubRing(in context: inout GraphicsContext, center: CGPoint) {
@@ -106,7 +108,7 @@ struct RadialMenuView: View {
             }
             drawLabel(member.title, symbol: nil, chevron: false,
                       at: RadialGeometry.viewPoint(angle: mid, radius: labelRadius, center: center),
-                      width: CGFloat(span) * labelRadius - 4, onAccent: isHit, fontSize: 11.5, in: &context)
+                      width: CGFloat(span) * labelRadius - 4, onAccent: isHit, fontSize: 11.5 * Self.scale, in: &context)
         }
     }
 
@@ -124,20 +126,22 @@ struct RadialMenuView: View {
         // The ring's name with its key, and dots showing where it sits among the three.
         let keyGlyph = model.ringKeys().key(for: model.mode).map { "\($0.symbol) " } ?? ""
         let ringLabel = context.resolve(Text(keyGlyph + model.mode.title.uppercased())
-            .font(.system(size: 8.5, weight: .bold)).tracking(0.8).foregroundColor(.secondary))
-        context.draw(ringLabel, at: CGPoint(x: center.x, y: center.y - r + 13))
+            .font(.system(size: 8.5 * Self.scale, weight: .bold)).tracking(0.8).foregroundColor(.secondary))
+        context.draw(ringLabel, at: CGPoint(x: center.x, y: center.y - r + 13 * Self.scale))
         for (index, mode) in RingMode.wheelOrder.enumerated() {
-            let x = center.x + CGFloat(index - 1) * 9
-            let dot = Path(ellipseIn: CGRect(x: x - 2.5, y: center.y + r - 15, width: 5, height: 5))
+            let x = center.x + CGFloat(index - 1) * 9 * Self.scale
+            let dot = Path(ellipseIn: CGRect(x: x - 2.5 * Self.scale, y: center.y + r - 15 * Self.scale,
+                                          width: 5 * Self.scale, height: 5 * Self.scale))
             context.fill(dot, with: .color(mode == model.mode ? highlight : Color.secondary.opacity(0.35)))
         }
 
         let caption = model.caption
-        let box = CGRect(x: center.x - r + 8, y: center.y - r + 20, width: 2 * r - 16, height: 2 * r - 40)
-        let title = Self.fit(caption.title, width: box.width, size: 12, minimum: 9.5, weight: .semibold, in: context)
+        let box = CGRect(x: center.x - r + 8 * Self.scale, y: center.y - r + 20 * Self.scale,
+                         width: 2 * r - 16 * Self.scale, height: 2 * r - 40 * Self.scale)
+        let title = Self.fit(caption.title, width: box.width, size: 12 * Self.scale, minimum: 9.5 * Self.scale, weight: .semibold, in: context)
         var text = Text(title.string).font(.system(size: title.size, weight: .semibold))
         if let detail = caption.detail {
-            let fitted = Self.fit(detail, width: box.width, size: 10, minimum: 8.5, weight: .regular, in: context)
+            let fitted = Self.fit(detail, width: box.width, size: 10 * Self.scale, minimum: 8.5 * Self.scale, weight: .regular, in: context)
             text = text + Text("\n" + fitted.string).font(.system(size: fitted.size)).foregroundColor(.secondary)
         }
         let resolved = context.resolve(text.foregroundColor(.primary))
@@ -187,21 +191,23 @@ struct RadialMenuView: View {
             if chevron { text = text + Text(" ›").font(font) }
             return text.foregroundColor(color)
         }
-        let unbounded = CGSize(width: 1000, height: 60)
+        let unbounded = CGSize(width: 1000, height: 60 * Self.scale)
         let longestWord = title.split(separator: " ").map { word in
             context.resolve(styled(String(word))).measure(in: unbounded).width
         }.max() ?? 0
         let resolved = context.resolve(styled(title))
-        let size = resolved.measure(in: CGSize(width: max(width, longestWord), height: 60))
+        let size = resolved.measure(in: CGSize(width: max(width, longestWord), height: 60 * Self.scale))
 
         var top = point.y - size.height / 2
         if let symbol {
             var image = context.resolve(Image(systemName: symbol))
             image.shading = .color(color)
-            let gap: CGFloat = 3
-            top = point.y - (image.size.height + gap + size.height) / 2
-            context.draw(image, at: CGPoint(x: point.x, y: top + image.size.height / 2))
-            top += image.size.height + gap
+            let gap = 3 * Self.scale
+            let symbolSize = CGSize(width: image.size.width * Self.scale, height: image.size.height * Self.scale)
+            top = point.y - (symbolSize.height + gap + size.height) / 2
+            context.draw(image, in: CGRect(x: point.x - symbolSize.width / 2, y: top,
+                                           width: symbolSize.width, height: symbolSize.height))
+            top += symbolSize.height + gap
         }
         context.draw(resolved, in: CGRect(x: point.x - size.width / 2, y: top, width: size.width, height: size.height))
     }
