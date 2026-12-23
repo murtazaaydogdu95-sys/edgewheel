@@ -1,6 +1,6 @@
 # EdgeWheel plan (phase 0)
 
-Status: research finished except one hands-on trackpad measurement. No product code exists yet. Phase 1 starts after approval.
+Status: phase 1 is built. The corner trigger is still open, pending one trackpad measurement.
 
 ## Baseline
 
@@ -8,7 +8,7 @@ Status: research finished except one hands-on trackpad measurement. No product c
 |---|---|
 | Mac | macOS 26.5 (25F71), Apple M4 Pro, arm64 |
 | Xcode / Swift | 26.5 (17F42) / 6.3.2 |
-| XcodeGen | **Missing.** Needed from phase 1 on; install needs approval |
+| XcodeGen | Missing at first; 2.49.1 installed for phase 1 |
 | Signing | One Apple Development and one Developer ID Application identity in the keychain |
 | Input devices | Built-in trackpad (family 111) and a Magic Mouse (family 112) |
 | Tap to click | Off for the built-in trackpad and for Bluetooth trackpads |
@@ -84,7 +84,12 @@ Each breaks a requirement: selection unchanged, no lost clicks, no noticeable de
 
 **Recommendation:** hold one finger still in the corner for 0.4 s. It needs no click suppression and behaves the same with either setting. To be confirmed on a real trackpad: that a hold produces no click with tap to click on, and how often a resting finger triggers it by accident.
 
-`cornerprobe` measures this. It only listens, and reports tap durations, the time from lift to click, holds, and clicks near a corner touch. Real finger data: **still to be collected by the user.**
+`cornerprobe` measures this. It only listens, and reports tap durations, the time from lift to click, holds, and clicks near a corner touch. First real finger data, with tap to click presumably still off (from a screenshot, so without click counts):
+
+- 12 taps recognised in the corner, 74-148 ms, well below the 400 ms hold.
+- One hold of 461 ms recognised. One touch of 1.8 s ended up moving more than allowed.
+
+**Still to be measured by the user:** the same with tap to click on, and accidental holds in normal use.
 
 ## Decisions made
 
@@ -118,5 +123,5 @@ Each breaks a requirement: selection unchanged, no lost clicks, no noticeable de
 
 1. Corner trigger: hold (recommended), or double tap with one of the drawbacks above.
 2. PDFs that open without a password but forbid copying: refuse (recommended) or convert.
-3. Install XcodeGen with Homebrew.
-4. Use the Apple Development identity for local builds.
+
+Settled: XcodeGen is installed, and local builds use the Apple Development identity through the untracked `Converter/Signing.local.xcconfig`.
