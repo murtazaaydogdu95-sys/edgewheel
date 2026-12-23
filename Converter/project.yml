@@ -83,6 +83,7 @@ targets:
         NSDownloadsFolderUsageDescription: $(APP_NAME) saves converted files next to the originals in Downloads.
         NSRemovableVolumesUsageDescription: $(APP_NAME) saves converted files next to the originals on this drive.
         NSNetworkVolumesUsageDescription: $(APP_NAME) saves converted files next to the originals on this network volume.
+        NSAppleEventsUsageDescription: $(APP_NAME) asks Finder which files you selected, so the corner wheel can work on them.
         # Lets Finder offer "Open With > $(APP_NAME)" for any file (images,
         # video, audio, documents, archives), without ever becoming the
         # default app.
@@ -100,6 +101,11 @@ targets:
             NSPortName: $(APP_NAME)
             NSSendFileTypes: [public.item]
             NSRequiredContext: {}
+    entitlements:
+      path: App/App.entitlements
+      properties:
+        # Needed with the hardened runtime to ask Finder for its selection.
+        com.apple.security.automation.apple-events: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)

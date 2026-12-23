@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import ConverterCore
 import os
 import SwiftUI
@@ -8,7 +9,19 @@ import SwiftUI
 /// on uninterrupted.
 @MainActor
 final class RadialPanel: NSPanel {
+    /// How the wheel is operated.
+    enum InputMode {
+        /// Files are dragged onto it. Never takes the keyboard.
+        case drag
+        /// Opened for files already chosen: point, click and keys.
+        case click
+    }
+
     let model: RadialMenuModel
+    private(set) var inputMode: InputMode = .drag
+    /// The wheel is on its way out; clicks and keys no longer count.
+    private var isClosing = false
+    private var outsideClickMonitor: Any?
     /// Called with what was chosen and the dropped files.
     var onPick: ((RadialMenuModel.Target, [InputFile]) -> Void)?
     /// The ring changed by scrolling (so the drag watcher can follow).
@@ -54,17 +67,24 @@ final class RadialPanel: NSPanel {
 
         dropView.onDrop = { [weak self] target in self?.picked(target) }
         dropView.onScroll = { [weak self] event in self?.scrolled(event) }
+        dropView.onChoice = { [weak self] choice in self?.chosen(choice) }
+        dropView.onStepRing = { [weak self] steps in self?.stepRing(by: steps) }
     }
 
-    override var canBecomeKey: Bool { false }
+    override var canBecomeKey: Bool { inputMode == .click && !isClosing }
     override var canBecomeMain: Bool { false }
 
     /// Shows the wheel on `mode`, centred on `screenPoint`, nudged inwards
-    /// near screen edges so the whole ring stays visible.
-    func show(_ mode: RingMode, at screenPoint: CGPoint) {
+    /// near screen edges so the whole ring stays visible. Returns a number
+    /// for this showing, to pass to `load`.
+    @discardableResult
+    func show(_ mode: RingMode, at screenPoint: CGPoint, input: InputMode = .drag) -> Int {
         onShow?()
         hideTask?.cancel()
         generation += 1
+        isClosing = false
+        inputMode = input
+        dropView.inputMode = input
         model.reset(mode: mode)
         scroller = RingScroller()
         let g = model.geometry
@@ -83,6 +103,14 @@ final class RadialPanel: NSPanel {
         model.isPresented = false
         alphaValue = 1
         orderFrontRegardless()
+        if input == .click {
+            // Non-activating: the wheel gets the keyboard, Finder stays in front.
+            makeKey()
+            makeFirstResponder(dropView)
+            watchForOutsideClicks()
+        } else {
+            stopWatchingForOutsideClicks()
+        }
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated { self?.model.isPresented = true }
         }
@@ -94,6 +122,57 @@ final class RadialPanel: NSPanel {
             }
         }
         log.notice("wheel shown: \(mode.rawValue, privacy: .public)")
+        return generation
+    }
+
+    /// Fills the wheel opened by the `show` that returned `showing`. Ignored
+    /// when it has been closed, or opened again, since.
+    func load(_ urls: [URL], for showing: Int) {
+        guard isOpen(showing) else { return }
+        model.load(urls)
+        dropView.refreshHover()
+    }
+
+    func isOpen(_ showing: Int) -> Bool {
+        showing == generation && isVisible && !isClosing
+    }
+
+    // MARK: Click mode
+
+    private func watchForOutsideClicks() {
+        guard outsideClickMonitor == nil else { return }
+        outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(
+            matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.hide() }
+        }
+    }
+
+    private func stopWatchingForOutsideClicks() {
+        if let outsideClickMonitor { NSEvent.removeMonitor(outsideClickMonitor) }
+        outsideClickMonitor = nil
+    }
+
+    /// Another window took the keyboard, so the wheel is no longer in use.
+    override func resignKey() {
+        super.resignKey()
+        if inputMode == .click, !isClosing { hide() }
+    }
+
+    private func chosen(_ choice: RadialMenuModel.Choice) {
+        guard inputMode == .click, !isClosing else { return }
+        switch choice {
+        case .pick(let target): picked(target)
+        case .cancel: hide()
+        case .openedGroup: break
+        }
+    }
+
+    private func stepRing(by steps: Int) {
+        guard isVisible, !isClosing else { return }
+        let mode = model.mode.advanced(by: steps)
+        model.setMode(mode)
+        onModeChange?(mode)
     }
 
     /// Shows another ring (a different key was tapped).
@@ -108,13 +187,18 @@ final class RadialPanel: NSPanel {
         hideTask = nil
         if let scrollMonitor { NSEvent.removeMonitor(scrollMonitor) }
         scrollMonitor = nil
-        guard isVisible else { return }
+        stopWatchingForOutsideClicks()
+        guard isVisible, !isClosing else { return }
+        isClosing = true
         let shown = generation
         model.isPresented = false
         Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 180_000_000) // let the wheel animate away
             guard let self, self.generation == shown else { return }
             self.orderOut(nil)
+            self.isClosing = false
+            self.inputMode = .drag
+            self.dropView.inputMode = .drag
             self.model.reset()
         }
         log.notice("wheel hidden")
@@ -159,6 +243,12 @@ final class RadialDropView: NSView {
 
     var onDrop: ((RadialMenuModel.Target) -> Void)?
     var onScroll: ((NSEvent) -> Void)?
+    /// A click or key chose something (click mode only).
+    var onChoice: ((RadialMenuModel.Choice) -> Void)?
+    /// An arrow key asks for another ring (click mode only).
+    var onStepRing: ((Int) -> Void)?
+    var inputMode: RadialPanel.InputMode = .drag
+    private var pressed = false
     private let model: RadialMenuModel
     private var dwellTask: Task<Void, Never>?
 
@@ -166,6 +256,8 @@ final class RadialDropView: NSView {
         self.model = model
         super.init(frame: frame)
         registerForDraggedTypes([.fileURL])
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                                       owner: self))
     }
 
     @available(*, unavailable)
@@ -176,6 +268,99 @@ final class RadialDropView: NSView {
     override func scrollWheel(with event: NSEvent) {
         onScroll?(event)
     }
+
+    // MARK: Click mode
+
+    override var acceptsFirstResponder: Bool { inputMode == .click }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func mouseMoved(with event: NSEvent) {
+        guard inputMode == .click else { return }
+        point(at: ringPoint(for: event.locationInWindow), allowDwell: true)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        mouseMoved(with: event)
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        guard inputMode == .click else { return }
+        dwellTask?.cancel()
+        model.clearHover()
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        pressed = inputMode == .click
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        guard inputMode == .click, pressed else { return }
+        pressed = false
+        click(at: ringPoint(for: event.locationInWindow))
+    }
+
+    /// A full click at `ringPoint` (relative to the centre, y up).
+    func click(at ringPoint: CGPoint) {
+        point(at: ringPoint, allowDwell: false)
+        dwellTask?.cancel()
+        let radius = hypot(ringPoint.x, ringPoint.y)
+        if model.phase == .waiting, radius >= model.geometry.innerRadius, radius <= model.geometry.outerRadius {
+            return // the files aren't known yet; don't close under an early click
+        }
+        onChoice?(model.choose())
+    }
+
+    override func keyDown(with event: NSEvent) {
+        guard inputMode == .click else { return super.keyDown(with: event) }
+        press(keyCode: event.keyCode)
+    }
+
+    func press(keyCode: UInt16) {
+        dwellTask?.cancel()
+        switch Int(keyCode) {
+        case kVK_RightArrow: moveSelection(by: 1)
+        case kVK_LeftArrow: moveSelection(by: -1)
+        case kVK_UpArrow: onStepRing?(1)
+        case kVK_DownArrow: onStepRing?(-1)
+        case kVK_Return, kVK_ANSI_KeypadEnter:
+            // Nothing selected: stay open instead of cancelling.
+            guard model.hit != .outside else { return }
+            let choice = model.choose()
+            if case .openedGroup = choice { moveSelection(by: 1) }
+            onChoice?(choice)
+        default:
+            // Escape, or typing meant for another app: get out of the way.
+            onChoice?(.cancel)
+        }
+    }
+
+    private func moveSelection(by step: Int) {
+        model.moveSelection(by: step)
+        NSAccessibility.post(element: self, notification: .announcementRequested,
+                             userInfo: [.announcement: model.caption.title, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+    }
+
+    /// The files arrived under a pointer that may already rest on a slice.
+    func refreshHover() {
+        guard inputMode == .click, let window else { return }
+        point(at: ringPoint(for: window.mouseLocationOutsideOfEventStream), allowDwell: true)
+        if model.hit == .center { model.clearHover() } // it opened there; don't say "Cancel" yet
+    }
+
+    private func point(at ringPoint: CGPoint, allowDwell: Bool) {
+        if let group = model.hover(at: ringPoint), allowDwell { openAfterDwell(group) }
+    }
+
+    private func openAfterDwell(_ group: Int) {
+        dwellTask?.cancel()
+        dwellTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: Self.dwellNanoseconds)
+            guard !Task.isCancelled else { return }
+            self?.model.openGroup(group)
+        }
+    }
+
+    // MARK: Drag mode
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
         // Only now does the app read the drag's contents: the user has
@@ -210,14 +395,7 @@ final class RadialDropView: NSView {
     }
 
     private func track(_ sender: NSDraggingInfo, allowDwell: Bool = true) -> NSDragOperation {
-        if let group = model.hover(at: ringPoint(for: sender.draggingLocation)), allowDwell {
-            dwellTask?.cancel()
-            dwellTask = Task { @MainActor [weak self] in
-                try? await Task.sleep(nanoseconds: Self.dwellNanoseconds)
-                guard !Task.isCancelled else { return }
-                self?.model.openGroup(group)
-            }
-        }
+        point(at: ringPoint(for: sender.draggingLocation), allowDwell: allowDwell)
         return model.target == nil ? [] : DropOperation.safe(within: sender.draggingSourceOperationMask)
     }
 }

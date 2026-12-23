@@ -12,6 +12,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let registry: ConverterRegistry
     private let shiftDrag: ShiftDragController?
     private let edges: EdgeController?
+    private let corner: CornerWheelController?
     private let settings: AppSettings?
     private let actions: FileActionPerformer?
     private let showSettings: () -> Void
@@ -27,12 +28,13 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private var batchHadFailure = false
 
     init(queue: JobQueue, registry: ConverterRegistry = .standard, shiftDrag: ShiftDragController? = nil,
-         edges: EdgeController? = nil, settings: AppSettings? = nil, actions: FileActionPerformer? = nil, showSettings: @escaping () -> Void = {},
+         edges: EdgeController? = nil, corner: CornerWheelController? = nil, settings: AppSettings? = nil, actions: FileActionPerformer? = nil, showSettings: @escaping () -> Void = {},
          showWelcome: @escaping () -> Void = {}) {
         self.queue = queue
         self.registry = registry
         self.shiftDrag = shiftDrag
         self.edges = edges
+        self.corner = corner
         self.settings = settings
         self.actions = actions
         self.showSettings = showSettings
@@ -168,6 +170,12 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             }
             toggle.state = !edges.isEnabled ? .off : edges.status == .running ? .on : .mixed
             toggle.toolTip = "Slide one finger along the trackpad's right or left edge to change volume or brightness."
+            menu.addItem(toggle)
+        }
+        if let corner {
+            let toggle = ActionMenuItem(title: "Corner Wheel") { corner.setEnabled(!corner.isEnabled) }
+            toggle.state = corner.isEnabled ? .on : .off
+            toggle.toolTip = "Rest a finger in the trackpad's top left corner to open the wheel for the files selected in Finder."
             menu.addItem(toggle)
         }
         #if DEBUG

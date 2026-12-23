@@ -2,8 +2,9 @@ import AppKit
 import Combine
 import os
 
-/// Switches the trackpad edges on and off, and knows why they aren't working.
-/// Reads no touches unless they are on and allowed.
+/// Owns the trackpad input. Switches the edges and the corner on and off, and
+/// knows why they aren't working. Reads no touches unless one of them is on
+/// and allowed.
 @MainActor
 final class EdgeController: ObservableObject {
     enum Status: Equatable {
@@ -14,7 +15,15 @@ final class EdgeController: ObservableObject {
         case running
     }
 
+    enum CornerStatus: Equatable {
+        case off, unavailable, running
+    }
+
     let settings: EdgeSettings
+    let cornerSettings: CornerWheelSettings
+    @Published private(set) var cornerStatus: CornerStatus = .off
+    /// A finger rested in the trackpad's top left corner.
+    var onOpenWheel: (() -> Void)?
     @Published private(set) var status: Status = .off
     @Published private(set) var devices: [InputDevice] = []
 
@@ -24,11 +33,13 @@ final class EdgeController: ObservableObject {
     private var subscriptions: Set<AnyCancellable> = []
     private let log = Logger(subsystem: AppInfo.bundleID, category: "edges")
 
-    init(settings: EdgeSettings, input: EdgeInput, permission: AccessibilityPermission) {
+    init(settings: EdgeSettings, cornerSettings: CornerWheelSettings, input: EdgeInput, permission: AccessibilityPermission) {
         self.settings = settings
+        self.cornerSettings = cornerSettings
         self.input = input
         self.permission = permission
         input.onDevicesChanged = { [weak self] in self?.devices = $0 }
+        input.onOpenWheel = { [weak self] in self?.onOpenWheel?() }
         permission.onChange = { [weak self] in self?.refresh() }
     }
 
@@ -57,17 +68,29 @@ final class EdgeController: ObservableObject {
         refresh()
     }
 
-    /// Brings the input in line with the switch and the permission.
+    /// The corner needs no permission of its own to be noticed.
+    func setCornerEnabled(_ on: Bool) {
+        objectWillChange.send()
+        cornerSettings.enabled = on
+        refresh()
+    }
+
+    /// Brings the input in line with the switches and the permission.
     func refresh() {
-        let new: Status
-        if !active || !settings.enabled {
-            new = .off
-        } else if !permission.isGranted {
-            new = .needsAccessibility
-        } else {
-            new = status == .running || input.start() ? .running : .unavailable
+        let wantsEdges = active && settings.enabled
+        let wantsCorner = active && cornerSettings.enabled
+        let edgesAllowed = wantsEdges && permission.isGranted
+        input.edgesOn = edgesAllowed
+        input.cornerOn = wantsCorner
+        var works = true
+        if edgesAllowed || wantsCorner { works = input.start() } else { input.stop() }
+
+        let corner: CornerStatus = !wantsCorner ? .off : works ? .running : .unavailable
+        if corner != cornerStatus {
+            cornerStatus = corner
+            log.notice("corner: \(String(describing: corner), privacy: .public)")
         }
-        if new != .running { input.stop() }
+        let new: Status = !wantsEdges ? .off : !edgesAllowed ? .needsAccessibility : works ? .running : .unavailable
         guard new != status else { return }
         status = new
         log.notice("edges: \(String(describing: new), privacy: .public)")

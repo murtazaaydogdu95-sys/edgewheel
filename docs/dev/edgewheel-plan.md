@@ -1,6 +1,6 @@
 # EdgeWheel plan (phase 0)
 
-Status: phases 1 and 2 are built; phase 2 waits for a hands-on test. The corner trigger is still open, pending one trackpad measurement.
+Status: phases 1 to 3 are built. Phases 1 and 2 passed their hands-on tests; phase 3 waits for one. The corner trigger is still open, pending one trackpad measurement.
 
 ## Baseline
 
@@ -115,6 +115,13 @@ Each breaks a requirement: selection unchanged, no lost clicks, no noticeable de
 - With the edges off or not allowed, no touch device is opened.
 - Not carried over: TrackEdge's volume and brightness readouts in the menu, and its light/dark setting. The app follows the system.
 
+## Phase 3 notes
+
+- The hold fires while the finger still rests, once per touch, and works without Accessibility.
+- The wheel shows at once; the selection is loaded when Finder answers, and ignored if the wheel was closed meanwhile.
+- Besides left, right, Return and Escape, up and down switch rings, because the keyboard has no scroll. Any other key closes the wheel, so typing never disappears into it for long.
+- Still to be measured by hand: that a hold gives no click with tap to click on.
+
 ## Risks
 
 | Risk | Handling |
@@ -128,7 +135,6 @@ Each breaks a requirement: selection unchanged, no lost clicks, no noticeable de
 
 ## Open decisions
 
-1. Corner trigger: hold (recommended), or double tap with one of the drawbacks above.
-2. PDFs that open without a password but forbid copying: refuse (recommended) or convert.
+1. PDFs that open without a password but forbid copying: refuse (recommended) or convert.
 
-Settled: XcodeGen is installed, and local builds use the Apple Development identity through the untracked `Converter/Signing.local.xcconfig`.
+Settled: the corner wheel opens by holding a finger still for 0.4 s, chosen by the user; no clicks are suppressed. XcodeGen is installed, and local builds use the Apple Development identity through the untracked `Converter/Signing.local.xcconfig`.

@@ -12,6 +12,12 @@ struct InputDevice: Equatable {
 @MainActor
 protocol EdgeInput: AnyObject {
     var onDevicesChanged: (([InputDevice]) -> Void)? { get set }
+    /// A finger rested in the top left corner.
+    var onOpenWheel: (() -> Void)? { get set }
+    /// Slides, swipes and double taps. Needs Accessibility.
+    var edgesOn: Bool { get set }
+    /// The corner. Needs no permission.
+    var cornerOn: Bool { get set }
     /// Returns false when MultitouchSupport can't be loaded.
     func start() -> Bool
     func stop()
@@ -44,6 +50,15 @@ final class TouchController: EdgeInput {
 
     private(set) var devices: [InputDevice] = []
     var onDevicesChanged: (([InputDevice]) -> Void)?
+    var onOpenWheel: (() -> Void)?
+    var cornerOn = false
+    var edgesOn = false {
+        didSet {
+            guard edgesOn != oldValue else { return }
+            interrupt()
+            updateCursorTap()
+        }
+    }
 
     /// - Parameter isBlocked: true while a mouse button is down or the wheel is open.
     init(settings: EdgeSettings, cursor: CursorFreezing = CursorFreeze(), isBlocked: @escaping () -> Bool,
@@ -60,7 +75,7 @@ final class TouchController: EdgeInput {
         guard !running else { return true }
         guard LMTLoad() else { return false }
         running = true
-        cursor.install()
+        updateCursorTap()
         restart()
         watchDevices()
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
@@ -85,6 +100,11 @@ final class TouchController: EdgeInput {
         if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
         wakeObserver = nil
         use([])
+    }
+
+    /// Holding the cursor needs Accessibility, so only the edges use it.
+    private func updateCursorTap() {
+        if running && edgesOn { cursor.install() } else { cursor.uninstall() }
     }
 
     func interrupt() {
@@ -146,13 +166,16 @@ final class TouchController: EdgeInput {
     // MARK: Frames and actions
 
     func handle(device index: Int32, touches: [EdgeTouch], time: Double) {
-        guard settings.enabled,
+        guard edgesOn || cornerOn,
               let device = devices.first(where: { $0.index == index }),
               let engine = engines[index] else { return }
-        if device.surface == .magicMouse && !settings.magicMouse { return }
+        if device.surface == .magicMouse && !(edgesOn && settings.magicMouse) { return }
 
         lastFrame = ProcessInfo.processInfo.systemUptime
-        engine.config = settings.engineConfig(for: device.surface)
+        var config = settings.engineConfig(for: device.surface)
+        config.edges = edgesOn
+        config.cornerHold = cornerOn
+        engine.config = config
         let flags = flags()
         let gateOpen = !settings.requireModifier || flags.contains(.maskSecondaryFn) || flags.contains(.maskAlternate)
         let fineHeld = settings.fineControl && flags.contains(.maskShift) && flags.contains(.maskAlternate)
@@ -185,6 +208,9 @@ final class TouchController: EdgeInput {
             case .playPause: tap(.play, device)
             case .nextTrack: tap(.next, device)
             case .previousTrack: tap(.previous, device)
+            case .openWheel:
+                tick(device)
+                onOpenWheel?()
             }
         }
     }

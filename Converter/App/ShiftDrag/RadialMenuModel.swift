@@ -171,6 +171,45 @@ final class RadialMenuModel: ObservableObject {
         openGroup = index
     }
 
+    // MARK: Choosing with clicks and keys
+
+    enum Choice {
+        case pick(Target)
+        /// The group under the pointer opened its sub-ring.
+        case openedGroup
+        case cancel
+    }
+
+    /// What a click, or Enter, on the current selection does.
+    func choose() -> Choice {
+        if let target { return .pick(target) }
+        if case .slice(let index) = hit, slices.indices.contains(index), slices[index].isGroup {
+            openGroup(index)
+            return .openedGroup
+        }
+        return .cancel
+    }
+
+    /// Moves the selection one slice clockwise (+1) or back (-1), within the
+    /// sub-ring when one is open.
+    func moveSelection(by step: Int) {
+        guard phase == .ready else { return }
+        if openGroup != nil, !openGroupMembers.isEmpty {
+            let count = openGroupMembers.count
+            if case .subSlice(let index) = hit {
+                hit = .subSlice((index + step + count) % count)
+            } else {
+                hit = .subSlice(step > 0 ? 0 : count - 1)
+            }
+        } else if !slices.isEmpty {
+            if case .slice(let index) = hit {
+                hit = .slice((index + step + slices.count) % slices.count)
+            } else {
+                hit = .slice(step > 0 ? 0 : slices.count - 1)
+            }
+        }
+    }
+
     func clearHover() {
         hit = .outside
     }

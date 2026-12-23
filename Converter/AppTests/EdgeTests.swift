@@ -7,6 +7,9 @@ import XCTest
 @MainActor
 final class FakeEdgeInput: EdgeInput {
     var onDevicesChanged: (([InputDevice]) -> Void)?
+    var onOpenWheel: (() -> Void)?
+    var edgesOn = false
+    var cornerOn = false
     var loads = true
     var running = false
     var interruptions = 0
@@ -37,7 +40,8 @@ final class FakeCursor: CursorFreezing {
 @MainActor
 func makeEdges(defaults: UserDefaults) -> (controller: EdgeController, input: FakeEdgeInput, permission: FakeAccessibility) {
     let input = FakeEdgeInput(), permission = FakeAccessibility()
-    return (EdgeController(settings: EdgeSettings(defaults: defaults), input: input, permission: permission), input, permission)
+    return (EdgeController(settings: EdgeSettings(defaults: defaults), cornerSettings: CornerWheelSettings(defaults: defaults),
+                           input: input, permission: permission), input, permission)
 }
 
 @MainActor
@@ -161,12 +165,12 @@ final class TouchControllerTests: XCTestCase {
     override func setUp() async throws {
         suite = "TouchTests-\(UUID().uuidString)"
         settings = EdgeSettings(defaults: UserDefaults(suiteName: suite)!)
-        settings.enabled = true
         cursor = FakeCursor()
         keys = []
         blocked = false
         controller = TouchController(settings: settings, cursor: cursor, isBlocked: { [unowned self] in blocked },
                                      press: { [unowned self] key, _ in keys.append(key) }, flags: { [] })
+        controller.edgesOn = true
         controller.use([InputDevice(index: 0, surface: .trackpad), InputDevice(index: 1, surface: .magicMouse)])
     }
 

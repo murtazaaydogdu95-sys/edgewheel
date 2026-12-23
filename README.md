@@ -8,8 +8,11 @@ Optionally, slide one finger along the trackpad's right edge for volume and its 
 edge for brightness (Settings › Edges). This needs Accessibility permission; the
 wheel doesn't.
 
-**Early development.** A corner gesture that opens the wheel and PDF to Word are
-planned but not built yet. See the
+To use the wheel without dragging, select files in Finder and rest one finger in the
+trackpad's top left corner for a moment (Settings › Corner Wheel). This needs
+permission to ask Finder what is selected.
+
+**Early development.** PDF to Word is planned but not built yet. See the
 [plan](docs/dev/edgewheel-plan.md).
 
 ## Building

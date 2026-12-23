@@ -27,6 +27,8 @@ public enum EdgeAction: Equatable, Sendable {
     case playPause
     case nextTrack
     case previousTrack
+    /// One finger rested in the top left corner.
+    case openWheel
 }
 
 public enum EdgeSurface: Equatable, Sendable {
@@ -47,6 +49,11 @@ public struct EdgeConfig: Equatable, Sendable {
     public var doubleTapPlayPause = true
     public var quickMute = true
     public var surface = EdgeSurface.trackpad
+    /// The slides, swipes and double taps above.
+    public var edges = true
+    /// Resting a finger in the top left corner of a trackpad. Independent of
+    /// `edges`, `swapSides` and the modifier gate.
+    public var cornerHold = false
 
     public init() {}
 }
@@ -72,6 +79,8 @@ public final class EdgeGestureEngine {
     static let cornerMinX = 0.85
     static let cornerMinY = 0.8
     static let bottomQuarter = 0.25
+    static let holdCornerMaxX = 0.15
+    static let holdDuration = 0.4
     /// Magic Mouse edges respond only on the top part, away from where the palm rests.
     static let mouseEdgeMinY = 0.55
 
@@ -94,6 +103,7 @@ public final class EdgeGestureEngine {
         let edge: EdgeControl?
         let media: Bool
         let tapZone: TapZone?
+        let holdCorner: Bool
         var phase: Phase
         var maxTravel = 0.0
     }
@@ -143,7 +153,7 @@ public final class EdgeGestureEngine {
             if track != nil { cancel(into: &actions) }
             track = begin(touch, time: time, gateOpen: gateOpen)
         }
-        update(with: touch, fineHeld: fineHeld, into: &actions)
+        update(with: touch, time: time, fineHeld: fineHeld, into: &actions)
         return actions
     }
 
@@ -166,11 +176,12 @@ public final class EdgeGestureEngine {
     }
 
     private func begin(_ touch: EdgeTouch, time: Double, gateOpen: Bool) -> Track {
-        guard gateOpen else {
-            return Track(id: touch.id, startX: touch.x, startY: touch.y, startTime: time,
-                         edge: nil, media: false, tapZone: nil, phase: .done)
-        }
         let trackpad = config.surface == .trackpad
+        let holdCorner = config.cornerHold && trackpad && touch.x <= Self.holdCornerMaxX && touch.y >= Self.cornerMinY
+        guard gateOpen, config.edges else {
+            return Track(id: touch.id, startX: touch.x, startY: touch.y, startTime: time,
+                         edge: nil, media: false, tapZone: nil, holdCorner: holdCorner, phase: holdCorner ? .pending : .done)
+        }
         let bottomHeight = config.edgeWidth * 1.6
 
         var verticalOK = true
@@ -195,10 +206,10 @@ public final class EdgeGestureEngine {
         }
 
         return Track(id: touch.id, startX: touch.x, startY: touch.y, startTime: time,
-                     edge: edge, media: inBottom && config.mediaStrip, tapZone: tapZone, phase: .pending)
+                     edge: edge, media: inBottom && config.mediaStrip, tapZone: tapZone, holdCorner: holdCorner, phase: .pending)
     }
 
-    private func update(with touch: EdgeTouch, fineHeld: Bool, into actions: inout [EdgeAction]) {
+    private func update(with touch: EdgeTouch, time: Double, fineHeld: Bool, into actions: inout [EdgeAction]) {
         guard var current = track else { return }
         let dx = touch.x - current.startX
         let dy = touch.y - current.startY
@@ -212,6 +223,10 @@ public final class EdgeGestureEngine {
             } else if current.media, abs(dx) >= Self.swipeDistance, abs(dx) >= Self.dominance * abs(dy) {
                 let forward = (dx > 0) != config.reverseSwipe
                 actions.append(forward ? .nextTrack : .previousTrack)
+                current.phase = .done
+            } else if current.holdCorner, current.maxTravel <= Self.tapSlop, time - current.startTime >= Self.holdDuration {
+                // Fires while the finger still rests, and once per touch.
+                actions.append(.openWheel)
                 current.phase = .done
             }
         case let .sliding(control, anchorY):

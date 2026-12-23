@@ -20,6 +20,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var statusItem: StatusItemController?
     private(set) var shiftDrag: ShiftDragController?
     private(set) var edges: EdgeController?
+    private(set) var corner: CornerWheelController?
+    private let messages = MessagePanel()
     private var settingsWindow: SettingsWindowController?
     private var welcomeWindow: WelcomeWindowController?
     private var servicesProvider: ServicesProvider?
@@ -47,17 +49,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let touches = TouchController(settings: edgeSettings, isBlocked: { [panel = shiftDrag.panel] in
             NSEvent.pressedMouseButtons != 0 || panel.isVisible
         })
-        let edges = EdgeController(settings: edgeSettings, input: touches, permission: SystemAccessibilityPermission())
+        let edges = EdgeController(settings: edgeSettings, cornerSettings: CornerWheelSettings(), input: touches,
+                                   permission: SystemAccessibilityPermission())
         self.edges = edges
         shiftDrag.panel.onShow = { [weak edges] in edges?.interrupt() }
+        let corner = CornerWheelController(edges: edges, panel: shiftDrag.panel, finder: FinderSelection(),
+                                           showMessage: { [messages] in messages.show($0) })
+        self.corner = corner
         let settingsWindow = SettingsWindowController(settings: settings, shiftDrag: shiftDrag, edges: edges,
-                                                      registry: registry)
+                                                      corner: corner, registry: registry)
         self.settingsWindow = settingsWindow
         let welcomeWindow = WelcomeWindowController(settings: settings, registry: registry,
                                                     showSettings: { settingsWindow.show() })
         self.welcomeWindow = welcomeWindow
         let statusItem = StatusItemController(queue: queue, registry: registry, shiftDrag: shiftDrag, edges: edges,
-                                              settings: settings, actions: actions, showSettings: { settingsWindow.show() },
+                                              corner: corner, settings: settings, actions: actions, showSettings: { settingsWindow.show() },
                                               showWelcome: { welcomeWindow.show() })
         self.statusItem = statusItem
 

@@ -41,6 +41,8 @@
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>$(APP_NAME) asks Finder which files you selected, so the corner wheel can work on them.</string>
 	<key>NSDesktopFolderUsageDescription</key>
 	<string>$(APP_NAME) saves converted files next to the originals on your Desktop.</string>
 	<key>NSDocumentsFolderUsageDescription</key>
