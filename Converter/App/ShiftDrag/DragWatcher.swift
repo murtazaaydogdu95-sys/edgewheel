@@ -15,6 +15,10 @@ protocol DragEnvironment: AnyObject {
     var pressedKeys: Set<ModifierKey> { get }
     /// Screen coordinates, origin bottom-left.
     var mouseLocation: CGPoint { get }
+    /// Finder (including the desktop) is the active app.
+    var isFinderActive: Bool { get }
+    /// Seconds on a clock that only goes forward.
+    var now: TimeInterval { get }
 }
 
 /// Spots another app's file drag and tells the wheel when to open and
@@ -33,10 +37,18 @@ protocol DragEnvironment: AnyObject {
 ///    key's ring; keys already held when the drag began don't count, so a
 ///    Shift- or Command-click selection doesn't open the wheel by itself.
 ///    Another key switches rings. The wheel stays open until the drop.
+/// 4. Or, in Finder: with Shift down, pressing a file and holding still opens
+///    the wheel before the drag starts. Moving then starts Finder's own drag,
+///    which brings the files to the wheel. Only Shift does this: Control-press
+///    opens Finder's context menu and Command-press changes the selection.
 ///
 /// Polling only runs while a mouse button is held, so the idle cost is nil.
 @MainActor
 final class DragWatcher {
+    /// How long, and how still, a Shift-press must be to open the wheel.
+    static let holdDuration: TimeInterval = 0.4
+    static let holdSlop: CGFloat = 5
+
     enum State: Equatable {
         case idle
         /// Button down; waiting to see whether a drag starts.
@@ -70,6 +82,9 @@ final class DragWatcher {
     /// Keys held at the previous poll, to spot new taps.
     private var heldKeys: Set<ModifierKey> = []
     private var lastPoll: TimeInterval = 0
+    /// When and where the button went down; nil once the pointer moved too
+    /// far for a hold.
+    private var press: (time: TimeInterval, location: CGPoint)?
     private let log = Logger(subsystem: AppInfo.bundleID, category: "shift-drag")
 
     init(environment: DragEnvironment, usesTimer: Bool = true) {
@@ -98,6 +113,7 @@ final class DragWatcher {
     /// A mouse button went down in another app.
     func mouseDown() {
         state = .armed(baseline: environment.dragChangeCount)
+        press = (environment.now, environment.mouseLocation)
         startPolling()
     }
 
@@ -119,7 +135,13 @@ final class DragWatcher {
         case .idle:
             stopPolling()
         case .armed(let baseline):
-            guard env.dragChangeCount != baseline else { return }
+            guard env.dragChangeCount != baseline else {
+                if let mode = heldPressMode(held) {
+                    state = .showingMenu(mode)
+                    onShowMenu?(mode, env.mouseLocation)
+                }
+                return
+            }
             state = env.dragHasFileURLs ? .dragging : .ignoring
             heldKeys = held // keys down when the drag began don't open anything
         case .ignoring:
@@ -135,6 +157,18 @@ final class DragWatcher {
                 onSwitchMode?(mode)
             }
         }
+    }
+
+    /// The ring to open for a still Shift-press in Finder, once it's long enough.
+    private func heldPressMode(_ held: Set<ModifierKey>) -> RingMode? {
+        guard let press else { return nil }
+        let point = environment.mouseLocation
+        guard hypot(point.x - press.location.x, point.y - press.location.y) <= Self.holdSlop else {
+            self.press = nil // a selection rectangle, for example
+            return nil
+        }
+        guard held == [.shift], environment.now - press.time >= Self.holdDuration, environment.isFinderActive else { return nil }
+        return ringKeys().mode(for: .shift)
     }
 
     /// The wheel switched rings some other way (scrolling).
@@ -190,4 +224,6 @@ final class SystemDragEnvironment: DragEnvironment {
     var dragHasFileURLs: Bool { pasteboard.types?.contains(.fileURL) ?? false }
     var pressedKeys: Set<ModifierKey> { ModifierKey.pressed(in: NSEvent.modifierFlags) }
     var mouseLocation: CGPoint { NSEvent.mouseLocation }
+    var isFinderActive: Bool { NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder" }
+    var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
 }

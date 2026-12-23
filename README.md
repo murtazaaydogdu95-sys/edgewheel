@@ -1,7 +1,8 @@
 # EdgeWheel
 
-A macOS menu bar app that converts files with a wheel: drag a file, tap Shift,
-and drop it on a format. Everything happens on your Mac; there is no network code.
+A macOS menu bar app that converts files with a wheel. In Finder, hold Shift and
+press a file until the wheel opens, then drag it to a format and let go. Or start
+dragging first and then tap Shift. Everything happens on your Mac; there is no network code.
 
 **Early development.** Trackpad edge gestures, a corner gesture that opens the
 wheel, and PDF to Word are planned but not built yet. See the

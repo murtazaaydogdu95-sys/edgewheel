@@ -10,6 +10,8 @@ final class FakeDragEnvironment: DragEnvironment {
     var dragHasFileURLs = false
     var pressedKeys: Set<ModifierKey> = []
     var mouseLocation = CGPoint(x: 500, y: 400)
+    var isFinderActive = true
+    var now: TimeInterval = 100
 
     /// Another app starts a drag.
     func startDrag(files: Bool) {
@@ -120,6 +122,81 @@ final class DragWatcherTests: XCTestCase {
         watcher.tick()
         XCTAssertEqual(watcher.state, .idle)
         XCTAssertEqual(events, [])
+    }
+
+    // MARK: Shift plus a long press
+
+    func testShiftAndALongPressOpenTheWheelBeforeTheDrag() {
+        env.pressedKeys = [.shift]
+        press()
+        env.now += 0.3
+        watcher.tick()
+        XCTAssertEqual(events, [], "an ordinary Shift-click is shorter")
+        env.now += 0.15
+        watcher.tick()
+        XCTAssertEqual(events, ["show formats 500,400"])
+
+        // Moving starts Finder's drag; the wheel stays until the drop.
+        env.startDrag(files: true)
+        env.pressedKeys = []
+        watcher.tick()
+        tap(.command)
+        env.isMouseButtonDown = false
+        watcher.tick()
+        XCTAssertEqual(events, ["show formats 500,400", "switch tools", "ended"])
+    }
+
+    func testShiftMayFollowThePress() {
+        press()
+        env.now += 1
+        watcher.tick()
+        XCTAssertEqual(events, [], "a long press alone does nothing")
+        env.pressedKeys = [.shift]
+        watcher.tick()
+        XCTAssertEqual(watcher.state, .showingMenu(.formats))
+    }
+
+    func testLongPressNeedsShiftAlone() {
+        for keys in [[ModifierKey.command], [.control], [.option], [.shift, .command]] as [Set<ModifierKey>] {
+            env.pressedKeys = keys
+            press()
+            env.now += 1
+            watcher.tick()
+            XCTAssertEqual(events, [], "\(keys)")
+            env.isMouseButtonDown = false
+            watcher.tick()
+        }
+    }
+
+    func testLongPressOutsideFinderDoesNothing() {
+        env.isFinderActive = false
+        env.pressedKeys = [.shift]
+        press()
+        env.now += 1
+        watcher.tick()
+        XCTAssertEqual(events, [])
+    }
+
+    func testMovingWithoutADragIsNotALongPress() {
+        env.pressedKeys = [.shift]
+        press()
+        env.mouseLocation.x += 40 // a selection rectangle
+        watcher.tick()
+        env.mouseLocation.x -= 40
+        env.now += 1
+        watcher.tick()
+        XCTAssertEqual(events, [])
+    }
+
+    func testReleasingALongPressClosesTheWheel() {
+        env.pressedKeys = [.shift]
+        press()
+        env.now += 1
+        watcher.tick()
+        env.isMouseButtonDown = false
+        watcher.tick()
+        XCTAssertEqual(events, ["show formats 500,400", "ended"])
+        XCTAssertEqual(watcher.state, .idle)
     }
 
     func testReleasingTheButtonEndsTheDrag() {

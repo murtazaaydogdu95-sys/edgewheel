@@ -86,7 +86,7 @@ struct SettingsView: View {
             } header: {
                 Text("Wheel")
             } footer: {
-                Text("Start dragging files, then tap a key to open its ring. Tap another key, or scroll, to switch rings. The wheel stays open until you drop.")
+                Text("In Finder, hold Shift and press a file until the wheel opens, then drag to a slice. Or start dragging files, then tap a key to open its ring. Tap another key, or scroll, to switch rings. The wheel stays open until you drop.")
                     .font(.callout).foregroundStyle(.secondary)
             }
             Section {

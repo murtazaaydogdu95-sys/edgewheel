@@ -165,7 +165,7 @@
 		F562A3CB191DB2ED5FCEE1FB /* AppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
 		F9AC8FDA578329B3C4C14269 /* JobQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobQueueTests.swift; sourceTree = "<group>"; };
 		FEC98CEBFAB3BFBE4BF85A5A /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
-		"TEMP_6FB41A61-CFC8-46A8-AE3B-CD110883AE14" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		"TEMP_88B7B032-F782-4696-9D20-99DEC4881243" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -363,10 +363,10 @@
 			path = Info;
 			sourceTree = "<group>";
 		};
-		"TEMP_FEF3D064-C896-46E8-B654-B40A673B831C" /* Converter */ = {
+		"TEMP_1A65EB55-E5D1-4E5F-94C0-9540F00BE124" /* Converter */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_6FB41A61-CFC8-46A8-AE3B-CD110883AE14" /* Signing.xcconfig */,
+				"TEMP_88B7B032-F782-4696-9D20-99DEC4881243" /* Signing.xcconfig */,
 			);
 			path = Converter;
 			sourceTree = "<group>";
@@ -586,7 +586,7 @@
 /* Begin XCBuildConfiguration section */
 		24E8FFCC8CEF3DC125D4739F /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_6FB41A61-CFC8-46A8-AE3B-CD110883AE14" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_88B7B032-F782-4696-9D20-99DEC4881243" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				APP_BUNDLE_ID = local.edgewheel.app;
@@ -727,7 +727,7 @@
 		};
 		B59ACFACF028D1DED7D867FE /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_6FB41A61-CFC8-46A8-AE3B-CD110883AE14" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_88B7B032-F782-4696-9D20-99DEC4881243" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				APP_BUNDLE_ID = local.edgewheel.app;
