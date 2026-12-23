@@ -4,20 +4,36 @@ A macOS menu bar app that converts files with a wheel. In Finder, hold Shift and
 press a file until the wheel opens, then drag it to a format and let go. Or start
 dragging first and then tap Shift. Everything happens on your Mac; there is no network code.
 
-Optionally, slide one finger along the trackpad's right edge for volume and its left
-edge for brightness (Settings › Edges). This needs Accessibility permission; the
-wheel doesn't.
+## What it does
 
-To use the wheel without dragging, select files in Finder and rest one finger in the
-trackpad's top left corner for a moment (Settings › Corner Wheel). This needs
-permission to ask Finder what is selected.
+- **Wheel:** three rings, Convert, Tools and Actions. Tap a ring key or scroll to switch.
+  The result is saved next to the original, which is never changed or overwritten.
+- **Corner Wheel** (optional): select files in Finder and rest one finger in the trackpad's
+  top left corner for a moment. Click a slice, or use the arrow keys and Return. Escape,
+  the middle or a click elsewhere cancels.
+- **Edges** (optional): slide one finger along the trackpad's right edge for volume and its
+  left edge for brightness. Tapping and swiping can mute and control media.
+- **PDF to Word:** keeps the text, with bold, italic, sizes, paragraphs and page breaks. It is
+  not a copy of the layout: tables, columns, images and forms may be lost. Scanned,
+  password-protected and copy-protected PDFs are refused with an explanation.
 
-PDF to Word keeps the text, with bold, italic, sizes, paragraphs and page breaks. It is
-not a copy of the layout: tables, columns, images and forms may be lost. Scanned,
-password-protected and copy-protected PDFs are refused with an explanation.
+## Permissions
 
-**Early development.** See the
-[plan](docs/dev/edgewheel-plan.md).
+EdgeWheel asks for nothing at launch. Each part can be turned on or off by itself in Settings.
+
+| Part | Permission | Why |
+|---|---|---|
+| Wheel while dragging | none | |
+| Corner Wheel | Automation → Finder | To read which files are selected |
+| Edges | Accessibility | To change volume and brightness and hold the pointer still |
+
+Edges and Corner Wheel read touches through MultitouchSupport, a private part of macOS. If
+an update changes it, those two stop working and the rest carries on.
+
+## Status
+
+An early version, tested on macOS 26 only; it is built to run on macOS 13 and later. See the
+[plan](docs/dev/edgewheel-plan.md) and the [acceptance list](docs/dev/acceptance.md).
 
 ## Building
 

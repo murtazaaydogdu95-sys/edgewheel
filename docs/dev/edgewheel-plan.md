@@ -1,6 +1,6 @@
 # EdgeWheel plan (phase 0)
 
-Status: phases 1 to 4 are built. Phases 1 and 2 passed their hands-on tests; phases 3 and 4 wait for one. The corner trigger is still open, pending one trackpad measurement.
+Status: all five phases are built. Phases 1 and 2 passed their hands-on tests; what still needs a person is in [acceptance.md](acceptance.md).
 
 ## Baseline
 
@@ -145,4 +145,4 @@ Each breaks a requirement: selection unchanged, no lost clicks, no noticeable de
 
 None.
 
-Settled: PDFs that open without a password but forbid copying are refused. the corner wheel opens by holding a finger still for 0.4 s, chosen by the user; no clicks are suppressed. XcodeGen is installed, and local builds use the Apple Development identity through the untracked `Converter/Signing.local.xcconfig`.
+Settled: PDFs that open without a password but forbid copying are refused. The corner wheel opens by holding a finger still for 0.4 s, chosen by the user; no clicks are suppressed. XcodeGen is installed, and local builds use the Apple Development identity through the untracked `Converter/Signing.local.xcconfig`.

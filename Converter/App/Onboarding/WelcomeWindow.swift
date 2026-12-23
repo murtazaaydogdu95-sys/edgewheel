@@ -179,12 +179,19 @@ struct WelcomeView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                step(1, symbol: "hand.point.up.left", title: "Start dragging files",
-                     detail: "In Finder or on the desktop, as you normally would.")
-                step(2, symbol: "keyboard", title: "Tap a key", detail: keyHint)
+                step(1, symbol: "hand.point.up.left", title: "Hold Shift and press a file",
+                     detail: "In Finder or on the desktop, until the wheel opens. Or start dragging files, then tap a key.")
+                step(2, symbol: "keyboard", title: "Switch rings", detail: keyHint)
                 step(3, symbol: "smallcircle.filled.circle", title: "Drop on a slice",
                      detail: "The result is saved next to the original, which is never changed. Drop in the middle to cancel.")
                 Divider()
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "rectangle.and.hand.point.up.left")
+                        .frame(width: 22)
+                    Text("Optional trackpad gestures: slide along the edges for volume and brightness, or rest a finger in the top left corner to open the wheel. Turn them on in Settings.")
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .font(.callout)
                 HStack(alignment: .top, spacing: 10) {
                     Image(nsImage: StatusIcon.image(progress: nil))
                         .frame(width: 22)
@@ -211,7 +218,7 @@ struct WelcomeView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                    .frame(width: wheel.geometry.panelSide)
+                    .frame(width: wheel.geometry.panelSide * Self.wheelScale)
             }
         }
         .padding(.horizontal, 28)
@@ -220,14 +227,21 @@ struct WelcomeView: View {
         .fixedSize()
     }
 
+    /// Smaller than the real wheel, so the window fits a small screen.
+    private static let wheelScale: CGFloat = 0.72
+
     private var practiceWheel: some View {
-        let side = wheel.geometry.panelSide
+        let side = wheel.geometry.panelSide * Self.wheelScale
         return RadialMenuView(model: wheel)
+            .scaleEffect(Self.wheelScale)
+            .frame(width: side, height: side)
+            .contentShape(Rectangle())
             .onContinuousHover { phase in
                 switch phase {
                 case .active(let location):
                     // Relative to the centre, y up, as the wheel's geometry expects.
-                    let point = CGPoint(x: location.x - side / 2, y: side / 2 - location.y)
+                    let point = CGPoint(x: (location.x - side / 2) / Self.wheelScale,
+                                        y: (side / 2 - location.y) / Self.wheelScale)
                     if let group = wheel.hover(at: point) {
                         dwell?.cancel()
                         dwell = Task { @MainActor in

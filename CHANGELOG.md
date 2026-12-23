@@ -10,4 +10,5 @@
   files selected in Finder, then click or use the keyboard. Off until turned on.
 - PDF to Word: text with bold, italic, sizes, paragraphs and page breaks.
 - The wheel is 40% larger, text included.
+- The welcome window explains pressing with Shift and the optional trackpad gestures.
 - Added both projects' licenses to the app, under **Third-Party Notices** in the menu.
