@@ -1,14 +1,14 @@
 import Foundation
 import XCTest
 
-/// Swivel must never touch the network. This checks the built CLI (which
+/// EdgeWheel must never touch the network. This checks the built CLI (which
 /// links all of ConverterCore) for networking symbols.
 final class OfflineTests: XCTestCase {
     func testCLIUsesNoNetworkingAPIs() throws {
         let buildFolder = Bundle(for: Self.self).bundleURL.deletingLastPathComponent()
-        let cli = buildFolder.appendingPathComponent("swivel")
+        let cli = buildFolder.appendingPathComponent("edgewheel")
         guard FileManager.default.fileExists(atPath: cli.path) else {
-            throw XCTSkip("swivel isn't built next to the tests (\(cli.path)); run `swift build` first")
+            throw XCTSkip("edgewheel isn't built next to the tests (\(cli.path)); run `swift build` first")
         }
         let nm = Process()
         nm.executableURL = URL(fileURLWithPath: "/usr/bin/nm")

@@ -1,13 +1,15 @@
 # Build output lives outside ~/Documents: iCloud Drive syncs this folder and
 # adds file-provider attributes that break code signing (and would upload
 # every build to iCloud).
+# The app's name, from the one place it is set.
+APP_NAME      := $(shell awk '/^ *APP_NAME:/ { print $$2; exit }' Converter/project.yml)
 DEVELOPER_DIR ?= /Applications/Xcode.app/Contents/Developer
-BUILD_ROOT    ?= $(HOME)/Library/Caches/Converter
+BUILD_ROOT    ?= $(HOME)/Library/Caches/$(APP_NAME)
 CORE          := Packages/ConverterCore
 CORE_BUILD    := $(BUILD_ROOT)/ConverterCore
 SWIFT         := DEVELOPER_DIR=$(DEVELOPER_DIR) swift
 
-.PHONY: core core-test cli project app app-test run test readme-images release publish clean
+.PHONY: core core-test cli project app app-test run test readme-images clean
 
 core:
 	$(SWIFT) build --package-path $(CORE) --scratch-path $(CORE_BUILD)
@@ -18,11 +20,11 @@ core-test: core
 # Prints the path of the built CLI, e.g. `$(make -s cli) list photo.heic`.
 cli:
 	@$(SWIFT) build --package-path $(CORE) --scratch-path $(CORE_BUILD) >&2
-	@echo $$($(SWIFT) build --package-path $(CORE) --scratch-path $(CORE_BUILD) --show-bin-path)/swivel
+	@echo $$($(SWIFT) build --package-path $(CORE) --scratch-path $(CORE_BUILD) --show-bin-path)/edgewheel
 
 # --- App ------------------------------------------------------------------
 APP_BUILD     := $(BUILD_ROOT)/DerivedData
-APP           := $(APP_BUILD)/Build/Products/Debug/Swivel.app
+APP           := $(APP_BUILD)/Build/Products/Debug/$(APP_NAME).app
 # Drops Xcode log noise unrelated to this project.
 NOISE         := iOSSimulator|appintentsmetadataprocessor|com\.apple\.linkd
 XCODEBUILD    := DEVELOPER_DIR=$(DEVELOPER_DIR) xcodebuild -project Converter/Converter.xcodeproj \
@@ -39,7 +41,7 @@ app-test: project
 
 # Quits a running copy, then launches the fresh build.
 run: app
-	-pkill -x Swivel; sleep 0.5
+	-pkill -x $(APP_NAME); sleep 0.5
 	open "$(APP)"
 
 test: core-test app-test
@@ -50,18 +52,11 @@ readme-images: project
 	@set -o pipefail; TEST_RUNNER_README_IMAGES=$(README_IMAGES) $(XCODEBUILD) test \
 		-only-testing:ConverterTests/ReadmeImageTests 2>&1 | grep -vE "$(NOISE)" \
 		| grep -E "error:|Test Case.*(passed|failed)|TEST (SUCCEEDED|FAILED)"
+	mkdir -p $(README_IMAGES)
 	sips -s format png --resampleWidth 256 "$(APP)/Contents/Resources/AppIcon.icns" \
 		--out $(README_IMAGES)/icon.png >/dev/null
 	sips -s format png --resampleWidth 1024 "$(APP)/Contents/Resources/AppIcon.icns" \
 		--out $(README_IMAGES)/icon-1024.png >/dev/null
-
-# Signed, notarized Swivel.dmg for a GitHub release (docs/dev/releasing.md).
-release:
-	./scripts/release.sh
-
-# Publishes that DMG: GitHub release, changelog date, Homebrew tap.
-publish:
-	./scripts/publish.sh
 
 clean:
 	rm -rf $(BUILD_ROOT)

@@ -12,7 +12,9 @@
 		0189F06B3632CFBD46188114 /* FileActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 174CABC45E640540441AFA07 /* FileActions.swift */; };
 		08AD556B2B659A98822346A6 /* JobQueueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9AC8FDA578329B3C4C14269 /* JobQueueTests.swift */; };
 		0B4158E7930CA3117F83991C /* QuickActionSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AA12D9F294B8CAFA89D1A90 /* QuickActionSupport.swift */; };
+		0CC9E6664ED86A3ACB7B749C /* AppInfoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B0E52E8B491F7D83FADE69 /* AppInfoTests.swift */; };
 		156ECB5ABAF74128EAF6A37C /* StatusDropViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 654E4CBCE9972C5014F2AF44 /* StatusDropViewTests.swift */; };
+		19B315DABAB5DA7A303F5F06 /* AppInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40AAA0EE7C6DD69F4CD92DC5 /* AppInfo.swift */; };
 		1F386B8647626F657F15E845 /* FinderIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE65F2B8D1E256B6E5260A14 /* FinderIntegrationTests.swift */; };
 		1F4653532B89205C06C0E616 /* SharePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A7CA063E3EF472FC3F8E01B /* SharePicker.swift */; };
 		213C403C6724C16D92F31133 /* ServicesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E17D56EF8FEAFEE101BC5AA /* ServicesProvider.swift */; };
@@ -28,7 +30,7 @@
 		38155683F4DF7F40A59BD4B3 /* ConverterCore in Frameworks */ = {isa = PBXBuildFile; productRef = 87B55D72E711B6B77DD67B72 /* ConverterCore */; };
 		3880461997DE578D2F440764 /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9087D8276CEE85705BD81B9D /* SettingsTests.swift */; };
 		399A8B3B58D83CFD61D40CCF /* CropEditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BF4D25EC237ECD3701E8D32 /* CropEditorTests.swift */; };
-		3DD6966231E90DE407159DC0 /* SwivelShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17B32C2F5A6405A951A9F3FC /* SwivelShortcuts.swift */; };
+		3FD689BAE0200AFB55661C46 /* AppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = F562A3CB191DB2ED5FCEE1FB /* AppShortcuts.swift */; };
 		41864ACD5173380B8D4487B6 /* StatusIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93120334F93B6E9BD397B682 /* StatusIcon.swift */; };
 		44B2FDA99544D6A4CFEF497F /* SVGRasterizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1297DC99644383C0A5BC1524 /* SVGRasterizerTests.swift */; };
 		579B3E7363E7AB0B7B1015DD /* JobRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D644C2FA731647F9BA02C712 /* JobRowView.swift */; };
@@ -57,6 +59,7 @@
 		B15186E68C995E4D2876F459 /* DragWatcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 877150D65A869DAD1A65986D /* DragWatcherTests.swift */; };
 		B512D6F4221516386176A40C /* CropEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8E52DB4AA0A707893522AB /* CropEditorView.swift */; };
 		B9D4FCE431210780C87E514A /* ReadmeImageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF4E11EDAAF835992A22263 /* ReadmeImageTests.swift */; };
+		C7435E1ECCE876F3B5DB33D5 /* THIRD_PARTY_NOTICES.md in Resources */ = {isa = PBXBuildFile; fileRef = 5D0BBA3D60BAB63DF7DF631E /* THIRD_PARTY_NOTICES.md */; };
 		CF876562F6A4EBB88805B3C8 /* RadialMenuModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBC67AA35DE38E03FBE07F4F /* RadialMenuModel.swift */; };
 		D222F1D32CD9830737FEC88B /* ConversionEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25418F04AACCC82B33F48A44 /* ConversionEntity.swift */; };
 		DF49504D03DA6319A782CC4C /* InteractiveTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41670E477E297AF06275B1CE /* InteractiveTool.swift */; };
@@ -103,7 +106,6 @@
 		0E8E52DB4AA0A707893522AB /* CropEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CropEditorView.swift; sourceTree = "<group>"; };
 		1297DC99644383C0A5BC1524 /* SVGRasterizerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGRasterizerTests.swift; sourceTree = "<group>"; };
 		174CABC45E640540441AFA07 /* FileActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileActions.swift; sourceTree = "<group>"; };
-		17B32C2F5A6405A951A9F3FC /* SwivelShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwivelShortcuts.swift; sourceTree = "<group>"; };
 		1A155A102216FA388E9BD82F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		1BF4D25EC237ECD3701E8D32 /* CropEditorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CropEditorTests.swift; sourceTree = "<group>"; };
 		1E17D56EF8FEAFEE101BC5AA /* ServicesProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesProvider.swift; sourceTree = "<group>"; };
@@ -115,9 +117,11 @@
 		2FC7419C6B1375DFAA5DE8B6 /* StatusDropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusDropView.swift; sourceTree = "<group>"; };
 		32967B0ECCF60A480050806F /* QuickAction.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuickAction.entitlements; sourceTree = "<group>"; };
 		3CD69B5387CBE6B3E7578585 /* DragWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragWatcher.swift; sourceTree = "<group>"; };
+		40AAA0EE7C6DD69F4CD92DC5 /* AppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
 		41670E477E297AF06275B1CE /* InteractiveTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractiveTool.swift; sourceTree = "<group>"; };
 		599933FD390C87A6A5F37861 /* ConverterTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ConverterTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5AA12D9F294B8CAFA89D1A90 /* QuickActionSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickActionSupport.swift; sourceTree = "<group>"; };
+		5D0BBA3D60BAB63DF7DF631E /* THIRD_PARTY_NOTICES.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = THIRD_PARTY_NOTICES.md; sourceTree = "<group>"; };
 		6256163A5CC657381B23DF3F /* RingMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingMode.swift; sourceTree = "<group>"; };
 		64139D3F7DCD3D8140EA0717 /* MetadataWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataWindow.swift; sourceTree = "<group>"; };
 		654E4CBCE9972C5014F2AF44 /* StatusDropViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusDropViewTests.swift; sourceTree = "<group>"; };
@@ -144,6 +148,7 @@
 		BF87E990BCBF1FC6C41418ED /* IntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntentTests.swift; sourceTree = "<group>"; };
 		CA82D7110E882A39EDDD6EB8 /* ConversionMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionMenu.swift; sourceTree = "<group>"; };
 		D0BF95024DB226E94887A943 /* JobQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobQueue.swift; sourceTree = "<group>"; };
+		D1B0E52E8B491F7D83FADE69 /* AppInfoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfoTests.swift; sourceTree = "<group>"; };
 		D644C2FA731647F9BA02C712 /* JobRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobRowView.swift; sourceTree = "<group>"; };
 		D6DA32F6419DBC2335F4879B /* Converter.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Converter.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DBC67AA35DE38E03FBE07F4F /* RadialMenuModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadialMenuModel.swift; sourceTree = "<group>"; };
@@ -157,8 +162,10 @@
 		E8A013F27198AA6F4EBAFD90 /* FileActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileActionTests.swift; sourceTree = "<group>"; };
 		ED24D1393396CDCFB9637286 /* ConvertFileIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertFileIntent.swift; sourceTree = "<group>"; };
 		EE65F2B8D1E256B6E5260A14 /* FinderIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderIntegrationTests.swift; sourceTree = "<group>"; };
+		F562A3CB191DB2ED5FCEE1FB /* AppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
 		F9AC8FDA578329B3C4C14269 /* JobQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobQueueTests.swift; sourceTree = "<group>"; };
 		FEC98CEBFAB3BFBE4BF85A5A /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
+		"TEMP_6FB41A61-CFC8-46A8-AE3B-CD110883AE14" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -197,6 +204,15 @@
 			path = Tools;
 			sourceTree = "<group>";
 		};
+		30299A1A0925EFD25E813952 /* edgewheel */ = {
+			isa = PBXGroup;
+			children = (
+				5D0BBA3D60BAB63DF7DF631E /* THIRD_PARTY_NOTICES.md */,
+			);
+			name = edgewheel;
+			path = ..;
+			sourceTree = "<group>";
+		};
 		31377199C762DD67834790C3 /* Onboarding */ = {
 			isa = PBXGroup;
 			children = (
@@ -208,6 +224,7 @@
 		46E01EAB142219235043682C /* AppTests */ = {
 			isa = PBXGroup;
 			children = (
+				D1B0E52E8B491F7D83FADE69 /* AppInfoTests.swift */,
 				9513F9F6CBD6EFDADA3E3509 /* ConversionMenuModelTests.swift */,
 				1BF4D25EC237ECD3701E8D32 /* CropEditorTests.swift */,
 				877150D65A869DAD1A65986D /* DragWatcherTests.swift */,
@@ -273,9 +290,9 @@
 		A2491C77B6C819CDB7915B65 /* Intents */ = {
 			isa = PBXGroup;
 			children = (
+				F562A3CB191DB2ED5FCEE1FB /* AppShortcuts.swift */,
 				25418F04AACCC82B33F48A44 /* ConversionEntity.swift */,
 				ED24D1393396CDCFB9637286 /* ConvertFileIntent.swift */,
-				17B32C2F5A6405A951A9F3FC /* SwivelShortcuts.swift */,
 			);
 			path = Intents;
 			sourceTree = "<group>";
@@ -293,6 +310,7 @@
 			children = (
 				AF64AE2DCD60CC6AA119DF58 /* App */,
 				46E01EAB142219235043682C /* AppTests */,
+				30299A1A0925EFD25E813952 /* edgewheel */,
 				A2961C6BE67898AB8BA5DC19 /* Packages */,
 				78E36EAC863675E0218123FD /* QuickAction */,
 				599919A181718F8C4B4C1D61 /* Products */,
@@ -304,6 +322,7 @@
 			children = (
 				971FCE9B86330E6001A8B951 /* AppDelegate.swift */,
 				E23FF8EE34EFE4E9DDCF4904 /* AppIcon.icon */,
+				40AAA0EE7C6DD69F4CD92DC5 /* AppInfo.swift */,
 				CA82D7110E882A39EDDD6EB8 /* ConversionMenu.swift */,
 				2126F89285C9F50173A08755 /* Info.plist */,
 				D0BF95024DB226E94887A943 /* JobQueue.swift */,
@@ -342,6 +361,14 @@
 				64139D3F7DCD3D8140EA0717 /* MetadataWindow.swift */,
 			);
 			path = Info;
+			sourceTree = "<group>";
+		};
+		"TEMP_FEF3D064-C896-46E8-B654-B40A673B831C" /* Converter */ = {
+			isa = PBXGroup;
+			children = (
+				"TEMP_6FB41A61-CFC8-46A8-AE3B-CD110883AE14" /* Signing.xcconfig */,
+			);
+			path = Converter;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -411,7 +438,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					229509651D3CB73DAF619DFA = {
 						DevelopmentTeam = "";
@@ -457,6 +484,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				84A7A3DF667EADDC9091D9B6 /* AppIcon.icon in Resources */,
+				C7435E1ECCE876F3B5DB33D5 /* THIRD_PARTY_NOTICES.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -476,6 +504,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0CC9E6664ED86A3ACB7B749C /* AppInfoTests.swift in Sources */,
 				2708428BE82C73961D427FF3 /* ConversionMenuModelTests.swift in Sources */,
 				399A8B3B58D83CFD61D40CCF /* CropEditorTests.swift in Sources */,
 				B15186E68C995E4D2876F459 /* DragWatcherTests.swift in Sources */,
@@ -503,7 +532,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				5B3DB727AD8C261B0EBB7E3F /* AppDelegate.swift in Sources */,
+				19B315DABAB5DA7A303F5F06 /* AppInfo.swift in Sources */,
 				2743A7667BFC78A829ED111A /* AppSettings.swift in Sources */,
+				3FD689BAE0200AFB55661C46 /* AppShortcuts.swift in Sources */,
 				D222F1D32CD9830737FEC88B /* ConversionEntity.swift in Sources */,
 				A7015DEF086795ECFFF6EA55 /* ConversionMenu.swift in Sources */,
 				787DBAB880C3788401B64EE5 /* ConvertFileIntent.swift in Sources */,
@@ -530,7 +561,6 @@
 				763DA490ADF470285409A24A /* StatusDropView.swift in Sources */,
 				41864ACD5173380B8D4487B6 /* StatusIcon.swift in Sources */,
 				F5000283B30DAA3773E80D3E /* StatusItemController.swift in Sources */,
-				3DD6966231E90DE407159DC0 /* SwivelShortcuts.swift in Sources */,
 				96F1C8F9D77ED8F07607EA4B /* WelcomeWindow.swift in Sources */,
 				2D3892C5B299F7CAD9F4EA7E /* WheelBackground.swift in Sources */,
 				9B7453B29D24E4C86BA23B1B /* WheelShapes.swift in Sources */,
@@ -556,8 +586,11 @@
 /* Begin XCBuildConfiguration section */
 		24E8FFCC8CEF3DC125D4739F /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_6FB41A61-CFC8-46A8-AE3B-CD110883AE14" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_BUNDLE_ID = local.edgewheel.app;
+				APP_NAME = EdgeWheel;
 				ARCHS = arm64;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
@@ -588,12 +621,9 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = "";
 				ENABLE_DEBUG_DYLIB = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -608,7 +638,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -632,9 +662,9 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.jonathanlotan.Swivel;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
 				PRODUCT_MODULE_NAME = ConverterApp;
-				PRODUCT_NAME = Swivel;
+				PRODUCT_NAME = "$(APP_NAME)";
 				SDKROOT = macosx;
 			};
 			name = Release;
@@ -652,9 +682,9 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.jonathanlotan.Swivel;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
 				PRODUCT_MODULE_NAME = ConverterApp;
-				PRODUCT_NAME = Swivel;
+				PRODUCT_NAME = "$(APP_NAME)";
 				SDKROOT = macosx;
 			};
 			name = Debug;
@@ -671,7 +701,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.jonathanlotan.Swivel.QuickAction;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).QuickAction";
 				PRODUCT_NAME = ConverterQuickAction;
 				SDKROOT = macosx;
 			};
@@ -689,16 +719,19 @@
 					"@loader_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.jonathanlotan.SwivelTests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).tests";
 				SDKROOT = macosx;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Swivel.app/Contents/MacOS/Swivel";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/$(APP_NAME).app/Contents/MacOS/$(APP_NAME)";
 			};
 			name = Release;
 		};
 		B59ACFACF028D1DED7D867FE /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_6FB41A61-CFC8-46A8-AE3B-CD110883AE14" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_BUNDLE_ID = local.edgewheel.app;
+				APP_NAME = EdgeWheel;
 				ARCHS = arm64;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
@@ -729,12 +762,9 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = "";
 				ENABLE_DEBUG_DYLIB = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -755,7 +785,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -779,9 +809,9 @@
 					"@loader_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.jonathanlotan.SwivelTests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).tests";
 				SDKROOT = macosx;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Swivel.app/Contents/MacOS/Swivel";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/$(APP_NAME).app/Contents/MacOS/$(APP_NAME)";
 			};
 			name = Debug;
 		};
@@ -797,7 +827,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.jonathanlotan.Swivel.QuickAction;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).QuickAction";
 				PRODUCT_NAME = ConverterQuickAction;
 				SDKROOT = macosx;
 			};

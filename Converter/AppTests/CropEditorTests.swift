@@ -214,7 +214,7 @@ final class CropEditorTests: XCTestCase {
 /// Where the snapshot tests write PNGs for a visual check.
 func snapshotFolder() throws -> URL {
     let out = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Caches/Converter/Snapshots", isDirectory: true)
+        .appendingPathComponent("Library/Caches/\(AppInfo.name)/Snapshots", isDirectory: true)
     try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
     return out
 }

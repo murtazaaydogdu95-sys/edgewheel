@@ -4,7 +4,7 @@ import XCTest
 @testable import ConverterApp
 
 /// Renders the radial menu offscreen to PNGs for a visual check, in light
-/// and dark mode. Writes to ~/Library/Caches/Converter/Snapshots.
+/// and dark mode. Writes to ~/Library/Caches/EdgeWheel/Snapshots.
 @MainActor
 final class RadialSnapshotTests: XCTestCase {
     func testRenderSnapshots() async throws {
@@ -15,7 +15,7 @@ final class RadialSnapshotTests: XCTestCase {
             try makeImage("IMG_2041.heic", in: folder, width: 4032, height: 3024, type: "public.heic").url
         }.value
         let out = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Caches/Converter/Snapshots", isDirectory: true)
+            .appendingPathComponent("Library/Caches/\(AppInfo.name)/Snapshots", isDirectory: true)
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
 
         let model = RadialMenuModel()

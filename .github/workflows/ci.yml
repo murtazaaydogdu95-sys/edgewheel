@@ -33,7 +33,7 @@ jobs:
           echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
       - name: Show the toolchain
         run: sw_vers && xcodebuild -version && swift --version
-      - name: Build the swivel command
+      - name: Build the edgewheel command
         run: make cli
       - name: Run the engine's tests
         run: make core-test

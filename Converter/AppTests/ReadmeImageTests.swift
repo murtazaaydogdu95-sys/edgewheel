@@ -250,7 +250,7 @@ final class ReadmeImageTests: XCTestCase {
             model.load([photo])
             model.hover(at: ringPoint(0, of: model))
             let host = NSHostingView(rootView: WelcomeView(settings: settings, wheel: model, close: {}, openSettings: {}))
-            try writePNG(window(host, size: host.fittingSize, title: "Welcome to Swivel", dark: dark),
+            try writePNG(window(host, size: host.fittingSize, title: "Welcome to \(AppInfo.name)", dark: dark),
                          to: "welcome.\(dark ? "dark" : "light").png")
         }
     }

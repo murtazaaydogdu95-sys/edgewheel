@@ -50,7 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                               showWelcome: { welcomeWindow.show() })
         self.statusItem = statusItem
 
-        // "Convert with Swivel…" in Finder's right-click > Services.
+        // "Convert with EdgeWheel…" in Finder's right-click > Services.
         let services = ServicesProvider { [weak statusItem] urls in statusItem?.offerConversions(for: urls, at: .cursor) }
         servicesProvider = services
         NSApp.servicesProvider = services

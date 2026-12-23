@@ -8,14 +8,14 @@ import ConverterCore
 struct ConvertFileIntent: AppIntent {
     static let title: LocalizedStringResource = "Convert File"
     static let description = IntentDescription(
-        "Converts files with Swivel. Each result is saved next to its original; nothing is overwritten. Files the conversion doesn't apply to, and its own results, are skipped.",
+        "Converts files. Each result is saved next to its original; nothing is overwritten. Files the conversion doesn't apply to, and its own results, are skipped.",
         categoryName: "Files")
 
     @Parameter(title: "Files", description: "The files to convert.", supportedTypeIdentifiers: ["public.item"],
                requestValueDialog: "Which files?")
     var files: [IntentFile]
 
-    @Parameter(title: "Conversion", description: "A format or tool from Swivel's wheel, such as JPEG or Resize › 1920 px.")
+    @Parameter(title: "Conversion", description: "A format or tool from the app's wheel, such as JPEG or Resize › 1920 px.")
     var conversion: ConversionEntity
 
     static var parameterSummary: some ParameterSummary {
@@ -210,7 +210,7 @@ enum IntentConversion {
     /// Where files that aren't saved anywhere yet are written: a folder per
     /// run inside this one, which the app empties when it starts.
     static var temporaryFolder: URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent("Swivel Shortcuts", isDirectory: true)
+        FileManager.default.temporaryDirectory.appendingPathComponent("\(AppInfo.name) Shortcuts", isDirectory: true)
     }
 
     /// Empties `temporaryFolder` when the app starts; Shortcuts has long

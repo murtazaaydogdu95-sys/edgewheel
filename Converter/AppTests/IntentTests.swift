@@ -103,7 +103,7 @@ final class IntentTests: XCTestCase {
         XCTAssertEqual(try folderContents(folder), ["notes.txt", "photo.jpg", "photo.png"])
     }
 
-    func testSwivelsOwnResultsAreNotConvertedAgain() async throws {
+    func testTheAppsOwnResultsAreNotConvertedAgain() async throws {
         // A folder automation: "when files are added, compress them". Each
         // result lands in the same folder and comes back as a new file.
         let jpeg = try makeNoisyJPEG("photo.jpg", in: folder)
@@ -185,7 +185,7 @@ final class IntentTests: XCTestCase {
         // Inputs' URLs are standardized; so is this, now that it exists.
         let parent = IntentConversion.temporaryFolder.standardizedFileURL.path
         let runFolder = run[0].deletingLastPathComponent()
-        XCTAssertEqual(runFolder.deletingLastPathComponent().path, parent, "a folder for this run in Swivel Shortcuts")
+        XCTAssertEqual(runFolder.deletingLastPathComponent().path, parent, "a folder for this run in the Shortcuts folder")
         XCTAssertEqual(run.map(\.lastPathComponent), ["shot.png", "shot.png"], "both keep their name")
         XCTAssertNotEqual(run[0], run[1])
         XCTAssertTrue(run[1].path.hasPrefix(runFolder.path + "/"), "in the same run's folder")
@@ -228,7 +228,7 @@ final class IntentTests: XCTestCase {
     func testThreeAppShortcutsAreDeclared() {
         // Their titles and phrases live in the extracted metadata, not on
         // AppShortcut; the build log's appintentsmetadataprocessor lists them.
-        XCTAssertEqual(SwivelShortcuts.appShortcuts.count, 3)
+        XCTAssertEqual(AppShortcuts.appShortcuts.count, 3)
     }
 
     /// One second of a 440 Hz stereo tone as 16-bit WAV: lossless, so

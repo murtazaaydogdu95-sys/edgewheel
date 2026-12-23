@@ -1,9 +1,9 @@
 import AppIntents
 
-/// Swivel's App Shortcuts: ready-made in the Shortcuts app and Spotlight,
+/// EdgeWheel's App Shortcuts: ready-made in the Shortcuts app and Spotlight,
 /// each with its conversion fixed so there's nothing to set up. Spoken or
-/// typed as "Convert to JPEG with Swivel".
-struct SwivelShortcuts: AppShortcutsProvider {
+/// typed as "Convert to JPEG with EdgeWheel".
+struct AppShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: ConvertToJPEGIntent(), phrases: ["Convert to JPEG with \(.applicationName)"],
                     shortTitle: "Convert to JPEG", systemImageName: "photo")
@@ -41,7 +41,7 @@ struct ConvertToJPEGIntent: AppIntent {
 struct CompressIntent: AppIntent {
     static let title: LocalizedStringResource = "Compress"
     static let description = IntentDescription(
-        "Saves a smaller copy of each image, video, audio file or PDF next to the original, at the quality set in Swivel.",
+        "Saves a smaller copy of each image, video, audio file or PDF next to the original, at the quality set in the app's settings.",
         categoryName: "Files")
 
     @Parameter(title: "Files", supportedTypeIdentifiers: ["public.item"], requestValueDialog: "Which files?")

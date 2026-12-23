@@ -39,7 +39,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
         if let button = statusItem.button {
             button.image = StatusIcon.image(progress: nil)
-            button.toolTip = "Swivel: drop files here to convert them"
+            button.toolTip = "\(AppInfo.name): drop files here to convert them"
             let dropView = StatusDropView(frame: button.bounds)
             dropView.autoresizingMask = [.width, .height]
             dropView.onHover = { [weak self] hovering in self?.statusItem.button?.highlight(hovering) }
@@ -71,7 +71,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     /// Test hook, debug builds only: when this default names a converter,
     /// files arriving from Finder are converted with it instead of showing
     /// the menu, so the Services and Quick Action paths can be checked
-    /// end to end without UI. `defaults write io.github.jonathanlotan.Swivel DebugAutoPickConverter image.jpeg`
+    /// end to end without UI. `defaults write <bundle ID> DebugAutoPickConverter image.jpeg`
     static let autoPickKey = "DebugAutoPickConverter"
     #endif
 
@@ -167,17 +167,22 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         let settingsItem = ActionMenuItem(title: "Settings…", keyEquivalent: ",") { [weak self] in self?.showSettings() }
         MenuIcons.set("gearshape", on: settingsItem)
         menu.addItem(settingsItem)
-        let welcome = ActionMenuItem(title: "How to Use Swivel…") { [weak self] in self?.showWelcome() }
+        let welcome = ActionMenuItem(title: "How to Use \(AppInfo.name)…") { [weak self] in self?.showWelcome() }
         MenuIcons.set("questionmark.circle", on: welcome)
         menu.addItem(welcome)
-        let about = ActionMenuItem(title: "About Swivel") {
+        let about = ActionMenuItem(title: "About \(AppInfo.name)") {
             NSApp.activate(ignoringOtherApps: true)
             NSApp.orderFrontStandardAboutPanel(nil)
         }
         MenuIcons.set("info.circle", on: about)
         menu.addItem(about)
+        let notices = ActionMenuItem(title: "Third-Party Notices") {
+            if let url = AppInfo.noticesURL { NSWorkspace.shared.open(url) }
+        }
+        MenuIcons.set("doc.plaintext", on: notices)
+        menu.addItem(notices)
         menu.addItem(.separator())
-        let quit = ActionMenuItem(title: "Quit Swivel", keyEquivalent: "q") { NSApp.terminate(nil) }
+        let quit = ActionMenuItem(title: "Quit \(AppInfo.name)", keyEquivalent: "q") { NSApp.terminate(nil) }
         MenuIcons.set("power", on: quit)
         menu.addItem(quit)
     }

@@ -6,11 +6,11 @@ let package = Package(
     platforms: [.macOS(.v13)],
     products: [
         .library(name: "ConverterCore", targets: ["ConverterCore"]),
-        .executable(name: "swivel", targets: ["swivel"]),
+        .executable(name: "edgewheel", targets: ["edgewheel"]),
     ],
     targets: [
         .target(name: "ConverterCore"),
-        .executableTarget(name: "swivel", dependencies: ["ConverterCore"]),
+        .executableTarget(name: "edgewheel", dependencies: ["ConverterCore"]),
         .testTarget(name: "ConverterCoreTests", dependencies: ["ConverterCore"]),
     ]
 )

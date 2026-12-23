@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 /// The window shown on first launch, since a menu bar app otherwise starts
 /// with nothing on screen: how the gesture works, a practice wheel that
 /// answers the ring keys, scrolling and the pointer (it converts nothing),
-/// where the menu bar icon is, and launch at login. "How to Use Swivel…" in
+/// where the menu bar icon is, and launch at login. "How to Use EdgeWheel…" in
 /// the menu bar menu shows it again.
 @MainActor
 final class WelcomeWindowController {
@@ -68,7 +68,7 @@ final class WelcomeWindowController {
         let host = NSHostingController(rootView: view)
         host.sizingOptions = [.preferredContentSize]
         let window = NSWindow(contentViewController: host)
-        window.title = "Welcome to Swivel"
+        window.title = "Welcome to \(AppInfo.name)"
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
@@ -86,7 +86,7 @@ final class WelcomeWindowController {
 /// the rings show what they would for a real HEIC photo.
 enum PracticeWheel {
     static func samplePhoto() -> URL? {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Swivel Welcome", isDirectory: true)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("\(AppInfo.name) Welcome", isDirectory: true)
         let url = folder.appendingPathComponent("IMG_2041.heic")
         if FileManager.default.fileExists(atPath: url.path) { return url }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -174,7 +174,7 @@ struct WelcomeView: View {
                         .resizable()
                         .frame(width: 56, height: 56)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Welcome to Swivel").font(.title.weight(.semibold))
+                        Text("Welcome to \(AppInfo.name)").font(.title.weight(.semibold))
                         Text("Convert, crop, compress and share files right where they are.")
                             .foregroundStyle(.secondary)
                     }
@@ -188,11 +188,11 @@ struct WelcomeView: View {
                 HStack(alignment: .top, spacing: 10) {
                     Image(nsImage: StatusIcon.image(progress: nil))
                         .frame(width: 22)
-                    Text("Swivel lives in the menu bar. Drop files on its icon, or click it for Convert Files… and Settings.")
+                    Text("\(AppInfo.name) lives in the menu bar. Drop files on its icon, or click it for Convert Files… and Settings.")
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .font(.callout)
-                Toggle("Open Swivel at login", isOn: Binding(
+                Toggle("Open \(AppInfo.name) at login", isOn: Binding(
                     get: { settings.launchAtLogin },
                     set: { settings.setLaunchAtLogin($0) }))
                 Spacer(minLength: 0)

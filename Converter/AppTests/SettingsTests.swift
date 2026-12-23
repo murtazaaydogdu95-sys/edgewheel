@@ -115,7 +115,7 @@ final class SettingsTests: XCTestCase {
         let shiftDrag = ShiftDragController(queue: JobQueue(), environment: FakeDragEnvironment(), defaults: defaults)
         defer { shiftDrag.watcher.stop() }
         let out = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Caches/Converter/Snapshots", isDirectory: true)
+            .appendingPathComponent("Library/Caches/\(AppInfo.name)/Snapshots", isDirectory: true)
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
 
         for tab in SettingsView.Tab.allCases {

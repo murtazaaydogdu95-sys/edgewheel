@@ -1,7 +1,7 @@
 import AppIntents
 import ConverterCore
 
-/// One of Swivel's conversions as Shortcuts sees it: the Convert File
+/// One of EdgeWheel's conversions as Shortcuts sees it: the Convert File
 /// action's "Conversion" parameter. Identified by the converter's stable
 /// id (`image.jpeg`, `image.resize.1920`), shown with its group ("Resize ›
 /// 1920 px") and the kind of file it applies to ("Images"), since several
