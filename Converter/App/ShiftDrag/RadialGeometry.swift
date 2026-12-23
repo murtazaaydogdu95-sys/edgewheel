@@ -8,7 +8,7 @@ import Foundation
 /// (AppKit's convention). The SwiftUI view, which has y down, flips y.
 struct RadialGeometry: Equatable {
     /// Makes the whole wheel, text included, larger or smaller.
-    static let scale: CGFloat = 1.25
+    static let scale: CGFloat = 1.4
 
     var innerRadius: CGFloat = 54 * scale
     var outerRadius: CGFloat = 148 * scale
