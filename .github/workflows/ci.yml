@@ -37,6 +37,8 @@ jobs:
         run: make cli
       - name: Run the engine's tests
         run: make core-test
+      - name: Run the gesture tests
+        run: make edge-test
 
   app:
     name: App (macOS 26)

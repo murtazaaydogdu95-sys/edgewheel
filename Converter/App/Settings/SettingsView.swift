@@ -8,11 +8,12 @@ import SwiftUI
 /// `SettingsWindowController` shows each pane as a toolbar tab.
 struct SettingsView: View {
     enum Tab: String, CaseIterable {
-        case general, formats, images, media, documents
+        case general, edges, formats, images, media, documents
 
         var title: String {
             switch self {
             case .general: return "General"
+            case .edges: return "Edges"
             case .formats: return "Formats"
             case .images: return "Images"
             case .media: return "Video & Audio"
@@ -23,6 +24,7 @@ struct SettingsView: View {
         var symbol: String {
             switch self {
             case .general: return "gearshape"
+            case .edges: return "rectangle.and.hand.point.up.left"
             case .formats: return "star"
             case .images: return "photo"
             case .media: return "film"
@@ -33,6 +35,7 @@ struct SettingsView: View {
 
     @ObservedObject var settings: AppSettings
     @ObservedObject var shiftDrag: ShiftDragController
+    let edges: EdgeController
     let registry: ConverterRegistry
     let tab: Tab
 
@@ -40,6 +43,7 @@ struct SettingsView: View {
         Group {
             switch tab {
             case .general: general
+            case .edges: EdgeSettingsView(edges: edges)
             case .formats: formats
             case .images: images
             case .media: media
@@ -246,17 +250,20 @@ final class SettingsWindowController {
 
     private let settings: AppSettings
     private let shiftDrag: ShiftDragController
+    private let edges: EdgeController
     private let registry: ConverterRegistry
     private var window: NSWindow?
 
-    init(settings: AppSettings, shiftDrag: ShiftDragController, registry: ConverterRegistry) {
+    init(settings: AppSettings, shiftDrag: ShiftDragController, edges: EdgeController, registry: ConverterRegistry) {
         self.settings = settings
         self.shiftDrag = shiftDrag
+        self.edges = edges
         self.registry = registry
     }
 
     func show() {
         settings.refreshLoginStatus()
+        edges.refresh()
         if window == nil { window = makeWindow() }
         // A menu bar app isn't active until asked.
         NSApp.activate(ignoringOtherApps: true)
@@ -267,7 +274,7 @@ final class SettingsWindowController {
         let tabs = RememberingTabViewController()
         tabs.tabStyle = .toolbar
         for tab in SettingsView.Tab.allCases {
-            let pane = NSHostingController(rootView: SettingsView(settings: settings, shiftDrag: shiftDrag,
+            let pane = NSHostingController(rootView: SettingsView(settings: settings, shiftDrag: shiftDrag, edges: edges,
                                                                    registry: registry, tab: tab))
             pane.sizingOptions = [.preferredContentSize]
             let item = NSTabViewItem(viewController: pane)

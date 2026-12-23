@@ -1,5 +1,5 @@
 import XCTest
-@testable import TrackEdgeCore
+@testable import EdgeInputCore
 
 final class EdgeGestureEngineTests: XCTestCase {
     private var engine: EdgeGestureEngine!
@@ -17,7 +17,7 @@ final class EdgeGestureEngineTests: XCTestCase {
         var actions: [EdgeAction] = []
         for i in 0...frames {
             let t = Double(i) / Double(frames)
-            let touch = Touch(id: id, x: from.0 + (to.0 - from.0) * t, y: from.1 + (to.1 - from.1) * t)
+            let touch = EdgeTouch(id: id, x: from.0 + (to.0 - from.0) * t, y: from.1 + (to.1 - from.1) * t)
             actions += engine.process(touches: [touch], time: time + duration * t, gateOpen: gate, fineHeld: fine)
         }
         time += duration
@@ -33,7 +33,7 @@ final class EdgeGestureEngineTests: XCTestCase {
         return actions
     }
 
-    private func steps(_ actions: [EdgeAction], _ control: Control) -> Int {
+    private func steps(_ actions: [EdgeAction], _ control: EdgeControl) -> Int {
         actions.reduce(0) { total, action in
             if case let .step(c, count, _) = action, c == control { return total + count }
             return total
@@ -85,7 +85,7 @@ final class EdgeGestureEngineTests: XCTestCase {
 
     func testSecondFingerCancelsSlideUntilAllLift() {
         var actions = stroke(from: (0.97, 0.2), to: (0.97, 0.4), lift: false)
-        actions += engine.process(touches: [Touch(id: 1, x: 0.97, y: 0.4), Touch(id: 2, x: 0.5, y: 0.5)], time: time)
+        actions += engine.process(touches: [EdgeTouch(id: 1, x: 0.97, y: 0.4), EdgeTouch(id: 2, x: 0.5, y: 0.5)], time: time)
         XCTAssertEqual(actions.last, .slideEnded)
         // The remaining finger must not restart a slide.
         XCTAssertEqual(stroke(id: 1, from: (0.97, 0.4), to: (0.97, 0.8), lift: false), [])

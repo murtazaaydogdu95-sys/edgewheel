@@ -9,13 +9,16 @@ CORE          := Packages/ConverterCore
 CORE_BUILD    := $(BUILD_ROOT)/ConverterCore
 SWIFT         := DEVELOPER_DIR=$(DEVELOPER_DIR) swift
 
-.PHONY: core core-test cli project app app-test run test readme-images clean
+.PHONY: core core-test edge-test cli project app app-test run test readme-images clean
 
 core:
 	$(SWIFT) build --package-path $(CORE) --scratch-path $(CORE_BUILD)
 
 core-test: core
 	$(SWIFT) test --package-path $(CORE) --scratch-path $(CORE_BUILD)
+
+edge-test:
+	$(SWIFT) test --package-path Packages/EdgeInput --scratch-path $(BUILD_ROOT)/EdgeInput
 
 # Prints the path of the built CLI, e.g. `$(make -s cli) list photo.heic`.
 cli:
@@ -44,7 +47,7 @@ run: app
 	-pkill -x $(APP_NAME); sleep 0.5
 	open "$(APP)"
 
-test: core-test app-test
+test: core-test edge-test app-test
 
 # Renders the README's pictures from the app's own views into docs/images.
 README_IMAGES := $(CURDIR)/docs/images

@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let shelf = ShelfController()
     private(set) var statusItem: StatusItemController?
     private(set) var shiftDrag: ShiftDragController?
+    private(set) var edges: EdgeController?
     private var settingsWindow: SettingsWindowController?
     private var welcomeWindow: WelcomeWindowController?
     private var servicesProvider: ServicesProvider?
@@ -40,12 +41,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let shiftDrag = ShiftDragController(queue: queue, registry: registry, preferred: { settings.preferredFormatIDs },
                                             ringKeys: { settings.ringKeys }, actions: actions)
         self.shiftDrag = shiftDrag
-        let settingsWindow = SettingsWindowController(settings: settings, shiftDrag: shiftDrag, registry: registry)
+        // Dragging along an edge must not change the volume, and neither
+        // should moving around the open wheel.
+        let edgeSettings = EdgeSettings()
+        let touches = TouchController(settings: edgeSettings, isBlocked: { [panel = shiftDrag.panel] in
+            NSEvent.pressedMouseButtons != 0 || panel.isVisible
+        })
+        let edges = EdgeController(settings: edgeSettings, input: touches, permission: SystemAccessibilityPermission())
+        self.edges = edges
+        shiftDrag.panel.onShow = { [weak edges] in edges?.interrupt() }
+        let settingsWindow = SettingsWindowController(settings: settings, shiftDrag: shiftDrag, edges: edges,
+                                                      registry: registry)
         self.settingsWindow = settingsWindow
         let welcomeWindow = WelcomeWindowController(settings: settings, registry: registry,
                                                     showSettings: { settingsWindow.show() })
         self.welcomeWindow = welcomeWindow
-        let statusItem = StatusItemController(queue: queue, registry: registry, shiftDrag: shiftDrag,
+        let statusItem = StatusItemController(queue: queue, registry: registry, shiftDrag: shiftDrag, edges: edges,
                                               settings: settings, actions: actions, showSettings: { settingsWindow.show() },
                                               showWelcome: { welcomeWindow.show() })
         self.statusItem = statusItem
@@ -60,7 +71,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Not when the app is only hosting the tests.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        edges?.activate()
         welcomeWindow?.showIfFirstLaunch()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        edges?.shutDown()
     }
 
     /// Opening the app while it runs (Finder, Spotlight, Launchpad) shows

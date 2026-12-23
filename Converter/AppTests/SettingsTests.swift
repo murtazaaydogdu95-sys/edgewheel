@@ -114,12 +114,16 @@ final class SettingsTests: XCTestCase {
         let settings = AppSettings(defaults: defaults, loginItem: FakeLoginItem())
         let shiftDrag = ShiftDragController(queue: JobQueue(), environment: FakeDragEnvironment(), defaults: defaults)
         defer { shiftDrag.watcher.stop() }
+        let edges = makeEdges(defaults: defaults).controller
+        edges.activate()
+        edges.setEnabled(true) // shows the missing permission as well
         let out = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Caches/\(AppInfo.name)/Snapshots", isDirectory: true)
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
 
         for tab in SettingsView.Tab.allCases {
-            let view = SettingsView(settings: settings, shiftDrag: shiftDrag, registry: .standard, tab: tab)
+            let view = SettingsView(settings: settings, shiftDrag: shiftDrag, edges: edges,
+                                    registry: .standard, tab: tab)
             let host = NSHostingView(rootView: view)
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 500, height: 400),
                                   styleMask: [.titled], backing: .buffered, defer: false)

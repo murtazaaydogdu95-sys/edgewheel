@@ -1,6 +1,6 @@
 # EdgeWheel plan (phase 0)
 
-Status: phase 1 is built. The corner trigger is still open, pending one trackpad measurement.
+Status: phases 1 and 2 are built; phase 2 waits for a hands-on test. The corner trigger is still open, pending one trackpad measurement.
 
 ## Baseline
 
@@ -107,6 +107,13 @@ Each breaks a requirement: selection unchanged, no lost clicks, no noticeable de
 3. **Corner wheel:** corner trigger as chosen, Finder selection, click and keyboard control. Stop for hands-on test.
 4. **PDF to Word:** converter, line joining, error cases, cancelling.
 5. **Settings and finish:** two tabs, permission status, first launch, README, changelog, CI, acceptance list.
+
+## Phase 2 notes
+
+- `EdgeInputCore` has `EdgeTouch`, `EdgeControl` and `EdgeSurface`, renamed from TrackEdge's more general names.
+- The cursor's event tap is switched on only during a slide. A drag event passes through and ends the freeze. If touch frames stop for 0.5 s during a slide, the cursor is released.
+- With the edges off or not allowed, no touch device is opened.
+- Not carried over: TrackEdge's volume and brightness readouts in the menu, and its light/dark setting. The app follows the system.
 
 ## Risks
 

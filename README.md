@@ -4,8 +4,12 @@ A macOS menu bar app that converts files with a wheel. In Finder, hold Shift and
 press a file until the wheel opens, then drag it to a format and let go. Or start
 dragging first and then tap Shift. Everything happens on your Mac; there is no network code.
 
-**Early development.** Trackpad edge gestures, a corner gesture that opens the
-wheel, and PDF to Word are planned but not built yet. See the
+Optionally, slide one finger along the trackpad's right edge for volume and its left
+edge for brightness (Settings › Edges). This needs Accessibility permission; the
+wheel doesn't.
+
+**Early development.** A corner gesture that opens the wheel and PDF to Word are
+planned but not built yet. See the
 [plan](docs/dev/edgewheel-plan.md).
 
 ## Building
@@ -27,6 +31,6 @@ bundle ID are set at the top of [`Converter/project.yml`](Converter/project.yml)
 ## Credits
 
 EdgeWheel is built on [Swivel](https://github.com/jonathanlotan/Swivel) by
-Jonathan Lotan, and will use trackpad code from
+Jonathan Lotan, and uses trackpad code from
 [TrackEdge](https://github.com/apurv-1/trackedge) by Apurv Gupta. Both are MIT
 licensed; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

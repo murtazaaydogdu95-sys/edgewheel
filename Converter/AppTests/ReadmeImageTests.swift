@@ -228,6 +228,7 @@ final class ReadmeImageTests: XCTestCase {
             let shiftDrag = ShiftDragController(queue: JobQueue(), environment: FakeDragEnvironment(), defaults: defaults)
             defer { shiftDrag.watcher.stop() }
             let host = NSHostingView(rootView: SettingsView(settings: settings, shiftDrag: shiftDrag,
+                                                            edges: makeEdges(defaults: defaults).controller,
                                                             registry: .standard, tab: .general))
             let size = host.fittingSize
             try writePNG(window(host, size: NSSize(width: max(size.width, 520), height: size.height),

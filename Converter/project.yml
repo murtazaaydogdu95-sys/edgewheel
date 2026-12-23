@@ -14,6 +14,8 @@ options:
 packages:
   ConverterCore:
     path: ../Packages/ConverterCore
+  EdgeInput:
+    path: ../Packages/EdgeInput
 
 configFiles:
   Debug: Signing.xcconfig
@@ -59,6 +61,8 @@ targets:
     dependencies:
       - package: ConverterCore
         product: ConverterCore
+      - package: EdgeInput
+        product: EdgeInput
       # Embedded in Contents/PlugIns.
       - target: ConverterQuickAction
     info:

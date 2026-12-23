@@ -11,6 +11,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let queue: JobQueue
     private let registry: ConverterRegistry
     private let shiftDrag: ShiftDragController?
+    private let edges: EdgeController?
     private let settings: AppSettings?
     private let actions: FileActionPerformer?
     private let showSettings: () -> Void
@@ -26,11 +27,12 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private var batchHadFailure = false
 
     init(queue: JobQueue, registry: ConverterRegistry = .standard, shiftDrag: ShiftDragController? = nil,
-         settings: AppSettings? = nil, actions: FileActionPerformer? = nil, showSettings: @escaping () -> Void = {},
+         edges: EdgeController? = nil, settings: AppSettings? = nil, actions: FileActionPerformer? = nil, showSettings: @escaping () -> Void = {},
          showWelcome: @escaping () -> Void = {}) {
         self.queue = queue
         self.registry = registry
         self.shiftDrag = shiftDrag
+        self.edges = edges
         self.settings = settings
         self.actions = actions
         self.showSettings = showSettings
@@ -156,6 +158,16 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             let toggle = ActionMenuItem(title: "Wheel While Dragging") { shiftDrag.isEnabled.toggle() }
             toggle.state = shiftDrag.isEnabled ? .on : .off
             toggle.toolTip = "While dragging files, tap Shift (formats), Command (tools) or Control (actions) to open the wheel."
+            menu.addItem(toggle)
+        }
+        if let edges {
+            let toggle = ActionMenuItem(title: "Trackpad Edges") { [weak self] in
+                edges.setEnabled(!edges.isEnabled)
+                // Say what's missing instead of silently doing nothing.
+                if edges.status == .needsAccessibility || edges.status == .unavailable { self?.showSettings() }
+            }
+            toggle.state = !edges.isEnabled ? .off : edges.status == .running ? .on : .mixed
+            toggle.toolTip = "Slide one finger along the trackpad's right or left edge to change volume or brightness."
             menu.addItem(toggle)
         }
         #if DEBUG

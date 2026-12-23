@@ -13,6 +13,8 @@ final class RadialPanel: NSPanel {
     var onPick: ((RadialMenuModel.Target, [InputFile]) -> Void)?
     /// The ring changed by scrolling (so the drag watcher can follow).
     var onModeChange: ((RingMode) -> Void)?
+    /// The wheel is about to appear.
+    var onShow: (() -> Void)?
     /// Screen point at the ring's centre while visible.
     private(set) var ringCenter: CGPoint = .zero
 
@@ -60,6 +62,7 @@ final class RadialPanel: NSPanel {
     /// Shows the wheel on `mode`, centred on `screenPoint`, nudged inwards
     /// near screen edges so the whole ring stays visible.
     func show(_ mode: RingMode, at screenPoint: CGPoint) {
+        onShow?()
         hideTask?.cancel()
         generation += 1
         model.reset(mode: mode)

@@ -1,7 +1,7 @@
 import Foundation
 
 /// A finger on the surface in normalized coordinates: x grows to the right, y grows away from the user.
-public struct Touch: Equatable {
+public struct EdgeTouch: Equatable, Sendable {
     public var id: Int
     public var x: Double
     public var y: Double
@@ -13,15 +13,15 @@ public struct Touch: Equatable {
     }
 }
 
-public enum Control: String, Equatable, CaseIterable {
+public enum EdgeControl: String, Equatable, Sendable, CaseIterable {
     case volume
     case brightness
 }
 
-public enum EdgeAction: Equatable {
-    case slideBegan(Control)
+public enum EdgeAction: Equatable, Sendable {
+    case slideBegan(EdgeControl)
     /// Positive steps raise the value. Fine steps are a quarter of a normal step.
-    case step(Control, count: Int, fine: Bool)
+    case step(EdgeControl, count: Int, fine: Bool)
     case slideEnded
     case toggleMute
     case playPause
@@ -29,12 +29,12 @@ public enum EdgeAction: Equatable {
     case previousTrack
 }
 
-public enum Surface: Equatable {
+public enum EdgeSurface: Equatable, Sendable {
     case trackpad
     case magicMouse
 }
 
-public struct EdgeConfig: Equatable {
+public struct EdgeConfig: Equatable, Sendable {
     /// Width of the left and right slide zones as a fraction of the surface width.
     public var edgeWidth = 0.08
     /// Multiplies how much a given finger travel changes the value.
@@ -46,7 +46,7 @@ public struct EdgeConfig: Equatable {
     public var reverseSwipe = false
     public var doubleTapPlayPause = true
     public var quickMute = true
-    public var surface = Surface.trackpad
+    public var surface = EdgeSurface.trackpad
 
     public init() {}
 }
@@ -77,7 +77,7 @@ public final class EdgeGestureEngine {
 
     private enum Phase {
         case pending
-        case sliding(Control, anchorY: Double)
+        case sliding(EdgeControl, anchorY: Double)
         case done
     }
 
@@ -91,7 +91,7 @@ public final class EdgeGestureEngine {
         let startX: Double
         let startY: Double
         let startTime: Double
-        let edge: Control?
+        let edge: EdgeControl?
         let media: Bool
         let tapZone: TapZone?
         var phase: Phase
@@ -100,6 +100,7 @@ public final class EdgeGestureEngine {
 
     private var track: Track?
     private var waitingForAllUp = false
+    private var fingersDown = false
     private var lastTap: (zone: TapZone, time: Double)?
 
     public init(config: EdgeConfig = EdgeConfig()) {
@@ -110,8 +111,19 @@ public final class EdgeGestureEngine {
     /// - Parameters:
     ///   - gateOpen: false while a required modifier key is not held; new gestures are then ignored.
     ///   - fineHeld: true while the fine-control modifiers are held.
-    public func process(touches: [Touch], time: Double, gateOpen: Bool = true, fineHeld: Bool = false) -> [EdgeAction] {
+    ///   - blocked: true while something else owns the pointer, such as a held
+    ///     mouse button or the open wheel. Ends the gesture, and nothing new
+    ///     starts until every finger has lifted.
+    public func process(touches: [EdgeTouch], time: Double, gateOpen: Bool = true, fineHeld: Bool = false,
+                        blocked: Bool = false) -> [EdgeAction] {
         var actions: [EdgeAction] = []
+        fingersDown = !touches.isEmpty
+
+        if blocked {
+            cancel(into: &actions)
+            waitingForAllUp = fingersDown
+            return actions
+        }
 
         if touches.isEmpty {
             finish(time: time, into: &actions)
@@ -135,15 +147,25 @@ public final class EdgeGestureEngine {
         return actions
     }
 
+    /// Ends the current gesture at once, between frames. Fingers still on the
+    /// surface are ignored until all of them have lifted.
+    public func interrupt() -> [EdgeAction] {
+        var actions: [EdgeAction] = []
+        cancel(into: &actions)
+        waitingForAllUp = fingersDown
+        return actions
+    }
+
     /// Drops the current gesture, for example when the device goes away.
     public func reset() -> [EdgeAction] {
         var actions: [EdgeAction] = []
         cancel(into: &actions)
         waitingForAllUp = false
+        fingersDown = false
         return actions
     }
 
-    private func begin(_ touch: Touch, time: Double, gateOpen: Bool) -> Track {
+    private func begin(_ touch: EdgeTouch, time: Double, gateOpen: Bool) -> Track {
         guard gateOpen else {
             return Track(id: touch.id, startX: touch.x, startY: touch.y, startTime: time,
                          edge: nil, media: false, tapZone: nil, phase: .done)
@@ -155,7 +177,7 @@ public final class EdgeGestureEngine {
         if config.bottomQuarterOnly && touch.y > Self.bottomQuarter { verticalOK = false }
         if !trackpad && touch.y < Self.mouseEdgeMinY { verticalOK = false }
 
-        var edge: Control?
+        var edge: EdgeControl?
         if verticalOK && touch.x <= config.edgeWidth {
             edge = config.swapSides ? .volume : .brightness
         } else if verticalOK && touch.x >= 1 - config.edgeWidth {
@@ -176,7 +198,7 @@ public final class EdgeGestureEngine {
                      edge: edge, media: inBottom && config.mediaStrip, tapZone: tapZone, phase: .pending)
     }
 
-    private func update(with touch: Touch, fineHeld: Bool, into actions: inout [EdgeAction]) {
+    private func update(with touch: EdgeTouch, fineHeld: Bool, into actions: inout [EdgeAction]) {
         guard var current = track else { return }
         let dx = touch.x - current.startX
         let dy = touch.y - current.startY
