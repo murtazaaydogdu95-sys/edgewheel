@@ -69,6 +69,7 @@ final class DragWatcher {
     private var monitor: Any?
     /// Keys held at the previous poll, to spot new taps.
     private var heldKeys: Set<ModifierKey> = []
+    private var lastPoll: TimeInterval = 0
     private let log = Logger(subsystem: AppInfo.bundleID, category: "shift-drag")
 
     init(environment: DragEnvironment, usesTimer: Bool = true) {
@@ -110,6 +111,7 @@ final class DragWatcher {
             return
         }
         let held = env.pressedKeys
+        logPoll(held: held)
         let tapped = held.subtracting(heldKeys)
         heldKeys = held
 
@@ -146,8 +148,23 @@ final class DragWatcher {
         return ModifierKey.allCases.filter(tapped.contains).lazy.compactMap(keys.mode(for:)).first
     }
 
+    /// Which modifier keys the watcher saw and whether polling stalled, to
+    /// explain a wheel that doesn't open. Only modifier keys, never typing.
+    private func logPoll(held: Set<ModifierKey>) {
+        let now = ProcessInfo.processInfo.systemUptime
+        if now - lastPoll > 0.1 { log.notice("poll gap: \(Int((now - self.lastPoll) * 1000), privacy: .public) ms") }
+        lastPoll = now
+        if held != heldKeys {
+            log.notice("keys: \(held.map(\.rawValue).sorted().joined(separator: "+"), privacy: .public)")
+        }
+    }
+
     private func startPolling() {
         heldKeys = environment.pressedKeys
+        lastPoll = ProcessInfo.processInfo.systemUptime
+        if !heldKeys.isEmpty {
+            log.notice("keys held at mouse down: \(self.heldKeys.map(\.rawValue).sorted().joined(separator: "+"), privacy: .public)")
+        }
         guard usesTimer, timer == nil else { return }
         let timer = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
