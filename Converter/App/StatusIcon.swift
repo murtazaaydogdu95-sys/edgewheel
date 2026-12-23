@@ -22,16 +22,30 @@ enum StatusIcon {
             case .none:
                 if let progress {
                     drawRing(progress: progress, in: rect)
-                    drawSymbol("arrow.2.squarepath", pointSize: 8, in: rect)
+                    drawWheel(diameter: 9, in: rect)
                 } else {
-                    drawSymbol("arrow.2.squarepath", pointSize: 13, in: rect)
+                    drawWheel(diameter: 15, in: rect)
                 }
             }
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "Swivel"
+        image.accessibilityDescription = AppInfo.name
         return image
+    }
+
+    /// The app's mark: a wheel of six slices.
+    private static func drawWheel(diameter: CGFloat, in rect: NSRect) {
+        let center = NSPoint(x: rect.midX, y: rect.midY)
+        let width = diameter * 0.27
+        NSColor.black.setStroke()
+        for slice in 0..<6 {
+            let middle = 90 - CGFloat(slice) * 60
+            let arc = NSBezierPath()
+            arc.appendArc(withCenter: center, radius: (diameter - width) / 2, startAngle: middle - 22, endAngle: middle + 22)
+            arc.lineWidth = width
+            arc.stroke()
+        }
     }
 
     private static func drawSymbol(_ name: String, pointSize: CGFloat, in rect: NSRect) {
