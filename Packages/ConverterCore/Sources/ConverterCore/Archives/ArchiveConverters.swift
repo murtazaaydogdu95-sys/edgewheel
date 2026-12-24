@@ -176,6 +176,15 @@ enum Archives {
             try await Subprocess.run(aa, ["extract", "-d", folder.path, "-i", archive.path])
         case .gzip, .bzip2:
             throw ConversionError.unsupported("\(archive.lastPathComponent) is a single compressed file.")
+        case .rar:
+            let name = archive.lastPathComponent
+            switch RARHeaders.problem(in: archive) {
+            case .encrypted: throw ConversionError.unsupported("\(name) is password-protected.")
+            case .multipleVolumes:
+                throw ConversionError.unsupported("\(name) is one part of a split RAR archive, which can't be extracted here.")
+            case nil: break
+            }
+            try await Subprocess.run(tar, ["-xf", archive.path, "-C", folder.path])
         default:
             try await Subprocess.run(tar, ["-xf", archive.path, "-C", folder.path])
         }

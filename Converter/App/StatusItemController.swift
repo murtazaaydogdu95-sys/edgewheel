@@ -15,6 +15,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let corner: CornerWheelController?
     private let settings: AppSettings?
     private let actions: FileActionPerformer?
+    private let history: UndoHistory?
     private let showSettings: () -> Void
     private let showWelcome: () -> Void
     private let mainMenu = NSMenu()
@@ -28,7 +29,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private var batchHadFailure = false
 
     init(queue: JobQueue, registry: ConverterRegistry = .standard, shiftDrag: ShiftDragController? = nil,
-         edges: EdgeController? = nil, corner: CornerWheelController? = nil, settings: AppSettings? = nil, actions: FileActionPerformer? = nil, showSettings: @escaping () -> Void = {},
+         edges: EdgeController? = nil, corner: CornerWheelController? = nil, settings: AppSettings? = nil, actions: FileActionPerformer? = nil,
+         history: UndoHistory? = nil, showSettings: @escaping () -> Void = {},
          showWelcome: @escaping () -> Void = {}) {
         self.queue = queue
         self.registry = registry
@@ -37,6 +39,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         self.corner = corner
         self.settings = settings
         self.actions = actions
+        self.history = history
         self.showSettings = showSettings
         self.showWelcome = showWelcome
         super.init()
@@ -94,8 +97,14 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         let urls = inputs.map(\.url)
         let picker = ConversionMenu.make(
             for: inputs, converters: converters, preferred: settings?.preferredFormatIDs ?? [],
-            onPick: { [weak self] converter in self?.queue.start(converter, on: inputs) },
-            onAction: actions.map { performer in { action in performer.perform(action, on: urls) } })
+            onPick: { [weak self] converter in
+                self?.settings?.lastUsed = converter.id
+                self?.queue.start(converter, on: inputs)
+            },
+            onAction: actions.map { performer in { [weak self] action in
+                self?.settings?.lastUsed = action.id
+                performer.perform(action, on: urls)
+            } })
         switch placement {
         case .statusItem:
             show(picker)
@@ -151,6 +160,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             let clear = ActionMenuItem(title: "Clear Finished") { [weak self] in self?.queue.clearFinished() }
             clear.isEnabled = queue.jobs.contains { !$0.isActive }
             menu.addItem(clear)
+        }
+
+        if let history, let title = history.title {
+            menu.addItem(ActionMenuItem(title: title) { history.undo() })
         }
 
         // Icons follow Apple's guidance: sparingly, and for every item in a

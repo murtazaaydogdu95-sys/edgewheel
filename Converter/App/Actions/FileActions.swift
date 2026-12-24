@@ -23,12 +23,13 @@ struct FileAction: Hashable, Identifiable {
     static let float = FileAction(id: "action.float", title: "Float", symbol: "tray")
     static let copy = FileAction(id: "action.copy", title: "Copy", symbol: "doc.on.doc")
     static let move = FileAction(id: "action.move", title: "Move…", symbol: "folder")
+    static let rename = FileAction(id: "action.rename", title: "Rename…", symbol: "pencil")
     static let copyPath = FileAction(id: "action.copyPath", title: "Copy Path", symbol: "link")
     static let terminal = FileAction(id: "action.terminal", title: "Terminal", symbol: "terminal")
 
     static let shareGroup = "Share"
     static let sharing: [FileAction] = [airDrop, mail, messages, notes, photos, shareMore]
-    static let all: [FileAction] = sharing + [metadata, float, copy, move, copyPath, terminal]
+    static let all: [FileAction] = sharing + [metadata, float, copy, move, rename, copyPath, terminal]
 
     /// The system sharing service behind a Share action. Notes has no
     /// public name; its extension's identifier is used, and Notes is simply
@@ -82,11 +83,16 @@ final class FileActionPerformer {
     /// Opens the metadata window.
     var showMetadata: @MainActor ([URL]) -> Void = { _ in }
 
+    /// Opens the rename window.
+    var showRename: @MainActor ([URL]) -> Void = { _ in }
+
     private let shelf: ShelfController?
     private let settings: AppSettings?
+    private let history: UndoHistory?
 
-    init(shelf: ShelfController?, settings: AppSettings?) {
+    init(shelf: ShelfController?, settings: AppSettings?, history: UndoHistory? = nil) {
         self.shelf = shelf
+        self.history = history
         self.settings = settings
     }
 
@@ -98,6 +104,7 @@ final class FileActionPerformer {
         case .float: shelf?.add(urls)
         case .copy: copy(urls)
         case .move: if let folder = chooseFolder() { move(urls, to: folder) }
+        case .rename: showRename(urls)
         case .copyPath: copyPaths(urls)
         case .terminal: openInTerminal(urls)
         default: if action.sharingService != nil { share(urls, with: action) }
@@ -146,6 +153,10 @@ final class FileActionPerformer {
                 return target
             }
         }
+        history?.recordMove(zip(urls, results).compactMap { url, result in
+            guard case .success(let target) = result, target != url else { return nil }
+            return FileMove(from: url, to: target)
+        })
         let failures = results.compactMap { result -> String? in
             if case .failure(let error) = result { return error.localizedDescription }
             return nil

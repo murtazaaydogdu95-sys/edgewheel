@@ -106,6 +106,8 @@ final class SettingsTests: XCTestCase {
         let ids = { (kind: FormatKind) in kind.choices(in: .standard).map(\.id) }
         XCTAssertEqual(ids(.video), ["video.mp4", "video.mp4-hevc", "video.mov", "video.mov-prores", "video.m4v", "video.gif"])
         XCTAssertTrue(ids(.audio).contains("audio.flac"))
+        XCTAssertEqual(ids(.sheet), ["sheet.xlsx", "sheet.csv", "sheet.pdf"])
+        XCTAssertTrue(ids(.image).contains("image.webp"))
         XCTAssertFalse(ids(.image).contains("image.resize.50pct"), "tools aren't formats")
         XCTAssertFalse(ids(.image).contains("image.video.mp4"), "GIF → MP4 isn't an image format")
     }

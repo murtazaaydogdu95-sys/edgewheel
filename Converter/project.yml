@@ -55,7 +55,7 @@ targets:
       - path: App/AppIcon.icon
         type: file
         buildPhase: resources
-      # Both projects' licenses must travel with the app.
+      # The licenses of the projects it's built on must travel with the app.
       - path: ../THIRD_PARTY_NOTICES.md
         buildPhase: resources
     dependencies:

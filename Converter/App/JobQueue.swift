@@ -20,6 +20,8 @@ final class Job: ObservableObject, Identifiable {
     @Published fileprivate(set) var state: State = .queued
     @Published fileprivate(set) var progress: Double = 0
     fileprivate var task: Task<Void, Never>?
+    /// Shared by the jobs that were started together.
+    fileprivate var batch = UUID()
 
     init(inputs: [InputFile], converter: any Converter) {
         self.inputs = inputs
@@ -48,6 +50,10 @@ final class JobQueue: ObservableObject {
     /// Called when a job reaches a final state.
     var onFinish: ((Job) -> Void)?
 
+    /// Called when all jobs started together have ended, with what they made.
+    var onBatchFinished: (([URL]) -> Void)?
+
+    private var batches: [UUID: (remaining: Int, results: [URL])] = [:]
     private let maxConcurrent: Int
     private let historyLimit = 20
 
@@ -70,6 +76,9 @@ final class JobQueue: ObservableObject {
         let added = converter.combinesInputs && inputs.count > 1
             ? [Job(inputs: inputs, converter: converter)]
             : inputs.map { Job(inputs: [$0], converter: converter) }
+        let batch = UUID()
+        added.forEach { $0.batch = batch }
+        batches[batch] = (added.count, [])
         jobs.insert(contentsOf: added.reversed(), at: 0)
         trimHistory()
         startWaitingJobs()
@@ -95,6 +104,15 @@ final class JobQueue: ObservableObject {
 
     func clearFinished() {
         jobs.removeAll { !$0.isActive }
+        onChange?()
+    }
+
+    /// Takes finished jobs off the list whose results no longer exist.
+    func forget(_ results: [URL]) {
+        jobs.removeAll { job in
+            if case .succeeded(let url) = job.state { return results.contains(url) }
+            return false
+        }
         onChange?()
     }
 
@@ -149,6 +167,12 @@ final class JobQueue: ObservableObject {
 
     private func finished(_ job: Job) {
         onFinish?(job)
+        if var batch = batches[job.batch] {
+            batch.remaining -= 1
+            if case .succeeded(let url) = job.state { batch.results.append(url) }
+            batches[job.batch] = batch.remaining > 0 ? batch : nil
+            if batch.remaining == 0, !batch.results.isEmpty { onBatchFinished?(batch.results) }
+        }
         startWaitingJobs()
         onChange?()
     }

@@ -32,7 +32,7 @@ struct ConversionEntity: AppEntity {
 
     /// The kinds of file the converter ids are grouped by.
     private enum Family {
-        case images, animatedImages, video, audio, documents, pdfs, archives, scans
+        case images, animatedImages, video, audio, documents, spreadsheets, pdfs, archives, scans
 
         init?(id: String) {
             if id.hasPrefix("image.video.") { self = .animatedImages }
@@ -40,6 +40,7 @@ struct ConversionEntity: AppEntity {
             else if id.hasPrefix("video.") { self = .video }
             else if id.hasPrefix("audio.") { self = .audio }
             else if id.hasPrefix("document.") { self = .documents }
+            else if id.hasPrefix("sheet.") { self = .spreadsheets }
             else if id.hasPrefix("pdf.") { self = .pdfs }
             else if id.hasPrefix("archive.") { self = .archives }
             else if id.hasPrefix("ocr.") { self = .scans }
@@ -53,6 +54,7 @@ struct ConversionEntity: AppEntity {
             case .video: return "Video"
             case .audio: return "Audio"
             case .documents: return "Documents"
+            case .spreadsheets: return "Spreadsheets"
             case .pdfs: return "PDFs"
             case .archives: return "Archives"
             case .scans: return "Images and PDFs"
@@ -66,6 +68,7 @@ struct ConversionEntity: AppEntity {
             case .video: return "film"
             case .audio: return "waveform"
             case .documents: return "doc.text"
+            case .spreadsheets: return "tablecells"
             case .pdfs: return "doc.richtext"
             case .archives: return "archivebox"
             case .scans: return "text.viewfinder"

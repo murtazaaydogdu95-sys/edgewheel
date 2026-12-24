@@ -236,6 +236,10 @@ enum ImageCodec {
         case .imageIO: try writeImageIO(source, request, to: url, progress: progress)
         case .pdf: try writePDF(source, request, to: url, progress: progress)
         case .icon(let sizes): try writeIcon(source, request, sizes: sizes, to: url)
+        case .webP:
+            let index = request.frames.first ?? CGImageSourceGetPrimaryImageIndex(source)
+            try WebPWriter.encode(request.image(from: source, index: index), quality: request.quality, progress: progress)
+                .write(to: url)
         }
     }
 

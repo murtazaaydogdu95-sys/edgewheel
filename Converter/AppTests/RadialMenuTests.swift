@@ -90,7 +90,7 @@ final class RadialMenuModelTests: XCTestCase {
         XCTAssertTrue(model.slices.first { $0.title == "Resize" }?.isGroup ?? false)
 
         model.setMode(.actions)
-        XCTAssertEqual(model.slices.map(\.title), ["Share", "Metadata", "Float", "Copy", "Move…", "Copy Path", "Terminal"])
+        XCTAssertEqual(model.slices.map(\.title), ["Share", "Metadata", "Float", "Copy", "Move…", "Rename…", "Copy Path", "Terminal"])
     }
 
     func testRotateRemoveBackgroundAndFitToSizeOnTheToolsRing() throws {
@@ -188,7 +188,7 @@ final class RadialMenuModelTests: XCTestCase {
         model.setMode(.tools)
         XCTAssertEqual(model.slices.first?.title, "ZIP")
         model.setMode(.actions)
-        XCTAssertEqual(model.slices.count, 7)
+        XCTAssertEqual(model.slices.count, 8)
     }
 
     func testHoverPicksASliceAndNamesTheOutput() {
@@ -236,7 +236,7 @@ final class RadialMenuModelTests: XCTestCase {
         model.hover(at: CGPoint(x: 0, y: 100))
         XCTAssertNil(model.target)
         model.setMode(.actions)
-        XCTAssertEqual(model.slices.count, 7, "actions work for any files")
+        XCTAssertEqual(model.slices.count, 8, "actions work for any files")
     }
 
     private func targetID(_ model: RadialMenuModel) -> String? {

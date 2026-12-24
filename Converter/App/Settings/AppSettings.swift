@@ -23,7 +23,7 @@ final class MainAppLoginItem: LoginItemControlling {
 
 /// A kind of file whose favourite output format the user can put first.
 enum FormatKind: String, CaseIterable, Identifiable {
-    case image, video, audio, document
+    case image, video, audio, document, sheet
 
     var id: String { rawValue }
 
@@ -33,6 +33,7 @@ enum FormatKind: String, CaseIterable, Identifiable {
         case .video: return "Video"
         case .audio: return "Audio"
         case .document: return "Documents"
+        case .sheet: return "Spreadsheets"
         }
     }
 
@@ -44,6 +45,7 @@ enum FormatKind: String, CaseIterable, Identifiable {
         case .video: return id.hasPrefix("video.") && !id.hasPrefix("video.audio.")
         case .audio: return id.hasPrefix("audio.")
         case .document: return id.hasPrefix("document.")
+        case .sheet: return id.hasPrefix("sheet.")
         }
     }
 
@@ -62,6 +64,10 @@ final class AppSettings: ObservableObject {
     static let ringKeysKey = "RingKeys"
     static let terminalKey = "TerminalApp"
     static let menuBarIconKey = "ShowMenuBarIcon"
+    static let favoritesKey = "Favorites"
+    static let lastUsedKey = "LastUsed"
+    /// With "Repeat", as many slices as stay readable.
+    static let maximumFavorites = 8
 
     /// Quality, bit rates and sizes the converters use.
     @Published var options: ConversionOptions {
@@ -93,6 +99,14 @@ final class AppSettings: ObservableObject {
     @Published var terminalApp: TerminalApp {
         didSet { defaults.set(terminalApp.rawValue, forKey: Self.terminalKey) }
     }
+    /// Ids of the conversions and file actions on the Favorites ring, in order.
+    @Published private(set) var favorites: [String] {
+        didSet { defaults.set(favorites, forKey: Self.favoritesKey) }
+    }
+    /// Id of the last conversion or file action, for "Repeat".
+    var lastUsed: String? {
+        didSet { defaults.set(lastUsed, forKey: Self.lastUsedKey) }
+    }
     @Published private(set) var loginStatus: SMAppService.Status
     @Published private(set) var loginError: String?
 
@@ -110,7 +124,25 @@ final class AppSettings: ObservableObject {
             .flatMap { try? JSONDecoder().decode(RingKeys.self, from: $0) } ?? .standard
         terminalApp = defaults.string(forKey: Self.terminalKey).flatMap(TerminalApp.init(rawValue:)) ?? .terminal
         showMenuBarIcon = defaults.object(forKey: Self.menuBarIconKey) as? Bool ?? true
+        favorites = defaults.stringArray(forKey: Self.favoritesKey) ?? []
+        lastUsed = defaults.string(forKey: Self.lastUsedKey)
         loginStatus = loginItem.status
+    }
+
+    // MARK: Favorites
+
+    func addFavorite(_ id: String) {
+        guard !favorites.contains(id), favorites.count < Self.maximumFavorites else { return }
+        favorites.append(id)
+    }
+
+    func removeFavorite(_ id: String) {
+        favorites.removeAll { $0 == id }
+    }
+
+    func moveFavorite(at index: Int, by step: Int) {
+        guard favorites.indices.contains(index), favorites.indices.contains(index + step) else { return }
+        favorites.swapAt(index, index + step)
     }
 
     /// Preferred converter ids, image first.

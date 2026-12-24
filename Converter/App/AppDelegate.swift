@@ -8,10 +8,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// ConverterCore's converters plus the app's own, which need AppKit.
     private(set) lazy var registry = ConverterRegistry(ConverterRegistry.standard.everything + [
         RichTextPDFConverter(),
-        PDFToWordConverter(),
         CustomCropTool { [weak self] inputs in self?.cropEditor.open(inputs) },
+        TrimTool { [weak self] inputs in self?.trimEditor.open(inputs) },
     ])
     private(set) lazy var cropEditor = CropEditorController(queue: queue)
+    private(set) lazy var trimEditor = TrimEditorController(queue: queue)
+    let history = UndoHistory()
+    private(set) lazy var renameWindow = RenameWindowController(history: history)
     private(set) lazy var metadataWindow = MetadataWindowController { [weak self] converter, input in
         self?.queue.enqueue(converter, on: [input])
     }
@@ -39,10 +42,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         optionsSubscription = settings.$options.sink { [weak self] options in self?.queue.options = options }
 
         let settings = settings
-        let actions = FileActionPerformer(shelf: shelf, settings: settings)
+        let actions = FileActionPerformer(shelf: shelf, settings: settings, history: history)
+        actions.showRename = { [weak self] urls in self?.renameWindow.open(urls) }
+        queue.onBatchFinished = { [history] results in history.recordResults(results) }
+        history.onTrashed = { [queue] results in queue.forget(results) }
         actions.showMetadata = { [weak self] urls in self?.metadataWindow.show(urls) }
         let shiftDrag = ShiftDragController(queue: queue, registry: registry, preferred: { settings.preferredFormatIDs },
                                             ringKeys: { settings.ringKeys }, actions: actions)
+        shiftDrag.onUse = { settings.lastUsed = $0 }
+        shiftDrag.panel.model.favorites = { settings.favorites }
+        shiftDrag.panel.model.lastUsed = { settings.lastUsed }
         self.shiftDrag = shiftDrag
         // Dragging along an edge must not change the volume, and neither
         // should moving around the open wheel.
@@ -64,7 +73,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                                     showSettings: { settingsWindow.show() })
         self.welcomeWindow = welcomeWindow
         let statusItem = StatusItemController(queue: queue, registry: registry, shiftDrag: shiftDrag, edges: edges,
-                                              corner: corner, settings: settings, actions: actions, showSettings: { settingsWindow.show() },
+                                              corner: corner, settings: settings, actions: actions, history: history,
+                                              showSettings: { settingsWindow.show() },
                                               showWelcome: { welcomeWindow.show() })
         self.statusItem = statusItem
 

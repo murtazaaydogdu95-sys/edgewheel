@@ -209,7 +209,7 @@ public enum MediaConverters {
     public static let all: [any Converter] = {
         let videoFormats: [any Converter] = VideoFormat.all.map { VideoConverter($0) }
         let gif: [any Converter] = [VideoToGIFConverter()]
-        let soundtrack: [any Converter] = [AudioFormat.m4a, .wav, .aiff, .flac].map { AudioConverter($0, from: .video) }
+        let soundtrack: [any Converter] = [AudioFormat.m4a, .mp3, .wav, .aiff, .flac].map { AudioConverter($0, from: .video) }
         let videoTools: [any Converter] = [VideoFrameConverter(), CompressVideoConverter()]
         let resizes: [any Converter] = ResizeVideoConverter.presets
         let cleanup: [any Converter] = [RemoveAudioConverter(), RemoveVideoMetadataConverter()]

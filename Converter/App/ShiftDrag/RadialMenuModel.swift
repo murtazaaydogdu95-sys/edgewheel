@@ -2,9 +2,9 @@ import ConverterCore
 import Foundation
 
 /// What the wheel shows for the files being dragged, and what the cursor is
-/// over. It has three rings: formats to convert to, file tools, and file
-/// actions. The first two come from `ConversionMenuModel`, so they match the
-/// menu bar picker.
+/// over. It has four rings: formats to convert to, file tools, file actions,
+/// and the user's favorites from all of those. The first two come from
+/// `ConversionMenuModel`, so they match the menu bar picker.
 @MainActor
 final class RadialMenuModel: ObservableObject {
     enum Phase: Equatable {
@@ -33,6 +33,14 @@ final class RadialMenuModel: ObservableObject {
             case .action(let action): return action.title
             }
         }
+
+        /// The title with its group, for a slice outside that group: "Resize 1920 px".
+        var fullTitle: String {
+            switch self {
+            case .convert(let converter): return converter.menuGroup.map { "\($0) \(converter.title)" } ?? converter.title
+            case .action(let action): return action.group.map { "\($0) \(action.title)" } ?? action.title
+            }
+        }
     }
 
     struct Slice: Identifiable {
@@ -55,6 +63,10 @@ final class RadialMenuModel: ObservableObject {
     let preferred: () -> [String]
     /// Which key opens which ring, for the hint in the middle.
     var ringKeys: () -> RingKeys = { .standard }
+    /// Ids of the favorites, in order (read each time the ring fills).
+    var favorites: () -> [String] = { [] }
+    /// Id of what was last done with the wheel or the menu.
+    var lastUsed: () -> String? = { nil }
     /// The file actions that work for the dragged files on this Mac.
     var availableActions: ([URL]) -> [FileAction] = { FileAction.available(for: $0) }
     /// Drives the appear and disappear animation.
@@ -94,7 +106,7 @@ final class RadialMenuModel: ObservableObject {
         openGroup = nil
     }
 
-    /// Fills all three rings for the dragged files.
+    /// Fills all four rings for the dragged files.
     func load(_ urls: [URL]) {
         let inputs = urls.compactMap { try? InputFile(url: $0) }
         self.inputs = inputs
@@ -105,11 +117,34 @@ final class RadialMenuModel: ObservableObject {
             phase = .unavailable("Nothing to work with")
             return
         }
-        let menu = ConversionMenuModel(converters: registry.converters(for: inputs), preferred: preferred())
+        let converters = registry.converters(for: inputs)
+        let actions = availableActions(inputs.map(\.url))
+        let menu = ConversionMenuModel(converters: converters, preferred: preferred())
         rings[.formats] = Self.slices(from: menu.formats)
         rings[.tools] = Self.slices(from: menu.tools)
-        rings[.actions] = Self.slices(from: availableActions(inputs.map(\.url)))
+        rings[.actions] = Self.slices(from: actions)
+        rings[.favorites] = favoriteSlices(converters: converters, actions: actions)
         phase = .ready
+    }
+
+    /// "Repeat" first, then the favorites that work for these files.
+    private func favoriteSlices(converters: [any Converter], actions: [FileAction]) -> [Slice] {
+        func slice(_ id: String, repeats: Bool) -> Slice? {
+            if let converter = converters.first(where: { $0.id == id }) {
+                let title = Target.convert(converter).fullTitle
+                return Slice(id: 0, title: repeats ? "Repeat \(title)" : title,
+                             symbol: repeats ? "repeat" : Self.symbol(for: converter) ?? converter.menuGroup.flatMap(Self.symbol(forGroup:)),
+                             converter: converter)
+            }
+            return actions.first { $0.id == id }.map { action in
+                let title = Target.action(action).fullTitle
+                return Slice(id: 0, title: repeats ? "Repeat \(title)" : title, symbol: repeats ? "repeat" : action.symbol, action: action)
+            }
+        }
+        let slices = [lastUsed().flatMap { slice($0, repeats: true) }] + favorites().map { slice($0, repeats: false) }
+        return slices.compactMap { $0 }.enumerated().map { index, slice in
+            Slice(id: index, title: slice.title, symbol: slice.symbol, converter: slice.converter, action: slice.action)
+        }
     }
 
     private static func slices(from entries: [ConversionMenuModel.Entry]) -> [Slice] {
@@ -238,7 +273,7 @@ final class RadialMenuModel: ObservableObject {
             return (message, nil)
         case .ready:
             if hit == .center { return ("Cancel", nil) }
-            if slices.isEmpty { return (emptyMessage, "Scroll for more") }
+            if slices.isEmpty { return (emptyMessage, mode == .favorites && favorites().isEmpty ? "Add them in Settings" : "Scroll for more") }
             switch target {
             case .convert(let converter):
                 return (converter.title, OutputPreview.name(of: converter, for: inputs) ?? "\(inputs.count) files")
@@ -257,6 +292,7 @@ final class RadialMenuModel: ObservableObject {
         case .formats: return inputs.count == 1 ? "No formats for this" : "No common format"
         case .tools: return inputs.count == 1 ? "No tools for this" : "No common tool"
         case .actions: return "No actions"
+        case .favorites: return favorites().isEmpty ? "No favorites yet" : "No favorites for this"
         }
     }
 
@@ -274,9 +310,11 @@ final class RadialMenuModel: ObservableObject {
         // A macOS 14 symbol, like the tool itself.
         case "image.removeBackground": return "person.and.background.dotted"
         case "ocr.text": return "text.viewfinder"
+        case "media.trim": return "scissors"
         case "video.removeAudio": return "speaker.slash"
         case "pdf.split", "pdf.merge", "image.combinePDF": return "doc.on.doc"
-        case "image.pdf", "document.pdf": return "doc"
+        case "image.pdf", "document.pdf", "sheet.pdf": return "doc"
+        case "sheet.xlsx", "sheet.csv": return "tablecells"
         case "archive.extract": return "archivebox"
         case "video.frame": return "camera"
         case let id where id.hasPrefix("image.video."): return "film"

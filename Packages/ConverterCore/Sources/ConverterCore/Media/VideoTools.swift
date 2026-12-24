@@ -294,7 +294,7 @@ public struct RemoveVideoMetadataConverter: Converter {
 
 /// The container a passthrough copy of `input` is written to: the same one
 /// when passthrough can write it, otherwise MOV.
-private func passthroughContainer(for input: InputFile) -> (fileExtension: String, type: AVFileType) {
+func passthroughContainer(for input: InputFile) -> (fileExtension: String, type: AVFileType) {
     switch input.url.pathExtension.lowercased() {
     case "mp4": return ("mp4", .mp4)
     case "m4v": return ("m4v", .m4v)
@@ -302,11 +302,12 @@ private func passthroughContainer(for input: InputFile) -> (fileExtension: Strin
     }
 }
 
-/// An export session that copies `composition` into `type` without re-encoding.
-private func passthroughSession(for composition: AVMutableComposition, as type: AVFileType, to destination: URL) async throws -> AVAssetExportSession {
-    guard await AVAssetExportSession.compatibility(ofExportPreset: AVAssetExportPresetPassthrough, with: composition, outputFileType: type),
-          let session = AVAssetExportSession(asset: composition, presetName: AVAssetExportPresetPassthrough) else {
-        throw ConversionError.unsupported("This video's tracks can't be copied into \(type == .mov ? "MOV" : "MP4").")
+/// An export session that copies `asset` into `type` without re-encoding.
+func passthroughSession(for asset: AVAsset, as type: AVFileType, to destination: URL) async throws -> AVAssetExportSession {
+    guard await AVAssetExportSession.compatibility(ofExportPreset: AVAssetExportPresetPassthrough, with: asset, outputFileType: type),
+          let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetPassthrough) else {
+        let container = [AVFileType.mov: "MOV", .m4a: "M4A"][type] ?? "MP4"
+        throw ConversionError.unsupported("This file's tracks can't be copied into \(container).")
     }
     session.outputURL = destination
     session.outputFileType = type

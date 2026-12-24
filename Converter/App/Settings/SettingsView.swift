@@ -8,13 +8,14 @@ import SwiftUI
 /// `SettingsWindowController` shows each pane as a toolbar tab.
 struct SettingsView: View {
     enum Tab: String, CaseIterable {
-        case general, edges, corner, formats, images, media, documents
+        case general, edges, corner, favorites, formats, images, media, documents
 
         var title: String {
             switch self {
             case .general: return "General"
             case .edges: return "Edges"
             case .corner: return "Corner Wheel"
+            case .favorites: return "Favorites"
             case .formats: return "Formats"
             case .images: return "Images"
             case .media: return "Video & Audio"
@@ -27,7 +28,8 @@ struct SettingsView: View {
             case .general: return "gearshape"
             case .edges: return "rectangle.and.hand.point.up.left"
             case .corner: return "circle.grid.cross"
-            case .formats: return "star"
+            case .favorites: return "star"
+            case .formats: return "arrow.triangle.2.circlepath"
             case .images: return "photo"
             case .media: return "film"
             case .documents: return "doc.text"
@@ -48,6 +50,7 @@ struct SettingsView: View {
             case .general: general
             case .edges: EdgeSettingsView(edges: edges)
             case .corner: CornerWheelSettingsView(corner: corner)
+            case .favorites: FavoritesSettingsView(settings: settings, registry: registry)
             case .formats: formats
             case .images: images
             case .media: media
@@ -118,6 +121,7 @@ struct SettingsView: View {
         case .formats: return "Convert formats"
         case .tools: return "File tools"
         case .actions: return "File actions"
+        case .favorites: return "Favorites"
         }
     }
 
@@ -210,7 +214,7 @@ struct SettingsView: View {
                 }
             }
             Section {
-                Picker("AAC bit rate", selection: $settings.options.audioBitRate) {
+                Picker("AAC and MP3 bit rate", selection: $settings.options.audioBitRate) {
                     ForEach([128, 192, 256, 320], id: \.self) { Text("\($0) kbit/s").tag($0) }
                 }
                 Picker("Compress audio", selection: $settings.options.compressionAudioBitRate) {
@@ -219,7 +223,7 @@ struct SettingsView: View {
             } header: {
                 Text("Audio")
             } footer: {
-                Text("Converting to M4A or AAC uses the first rate. “Compress audio” makes an M4A at the second, lower one.")
+                Text("Converting to M4A, AAC or MP3 uses the first rate. “Compress audio” makes an M4A at the second, lower one.")
                     .font(.callout).foregroundStyle(.secondary)
             }
         }
@@ -241,7 +245,7 @@ struct SettingsView: View {
                     .font(.callout).foregroundStyle(.secondary)
             }
             Section("PDF → Word") {
-                Text("Keeps the text, with bold, italic, sizes and page breaks. Tables, columns, images and forms may be lost. Scanned pages have no text; use Recognize Text for those.")
+                Text("Keeps the text, with bold, italic, sizes and page breaks. Tables, columns, images and forms may be lost. On scanned pages the text is recognized: check it for mistakes, and expect plain text without bold or sizes.")
                     .font(.callout).foregroundStyle(.secondary)
             }
         }

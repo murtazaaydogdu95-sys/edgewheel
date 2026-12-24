@@ -51,6 +51,58 @@ final class RichTextPDFTests: XCTestCase {
         XCTAssertTrue(lastPage.hasSuffix("adipiscing elit."), "nothing lost at the end: …\(lastPage.suffix(80))")
     }
 
+    func testMarkdownBecomesAFormattedPDF() async throws {
+        let picture = try makeImage("pic.png", in: folder)
+        let markdown = """
+            # \(phrase)
+
+            Some **bold**, *italic* and `code` with a [link](https://example.com).
+
+            - one
+              - nested
+            - two
+
+            1. first
+            2. second
+
+            > Quoted text.
+
+            ```
+            let a = 1
+              let b = 2
+            ```
+
+            | Name | Amount |
+            | --- | --: |
+            | Tea | 1.50 |
+
+            ![picture](\(picture.url.lastPathComponent)) ![web](https://example.com/x.png)
+
+            ---
+
+            The end.
+            """
+        let url = folder.appendingPathComponent("notes.md")
+        try markdown.write(to: url, atomically: true, encoding: .utf8)
+        let output = try await JobRunner.run(RichTextPDFConverter(), on: InputFile(url: url))
+        let page = try XCTUnwrap(PDFDocument(url: output)?.page(at: 0))
+        let text = try XCTUnwrap(page.string)
+        for mark in ["**", "# ", "`", "](", "| ", "---"] { XCTAssertFalse(text.contains(mark), "\(mark) is still in the PDF:\n\(text)") }
+        for part in [phrase, "bold", "nested", "let b = 2", "1.50", "web", "The end.", "•", "1.", "2."] { XCTAssertTrue(text.contains(part), "\(part) is missing") }
+        func size(_ words: String) throws -> CGFloat {
+            let range = (text as NSString).range(of: words)
+            return try XCTUnwrap(page.selection(for: range)?.attributedString?.attribute(.font, at: 0, effectiveRange: nil) as? NSFont).pointSize
+        }
+        XCTAssertGreaterThan(try size(phrase), try size("The end.") * 1.5, "a heading is larger")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted(), ["notes.md", "notes.pdf", "pic.png"])
+
+        let snapshots = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/\(AppInfo.name)/Snapshots")
+        try FileManager.default.createDirectory(at: snapshots, withIntermediateDirectories: true)
+        let image = page.thumbnail(of: CGSize(width: 900, height: 1270), for: .mediaBox)
+        let png = try XCTUnwrap(image.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:))?.representation(using: .png, properties: [:]))
+        try png.write(to: snapshots.appendingPathComponent("markdown-pdf.png"))
+    }
+
     func testTheAppRegistryOffersPDFForDocuments() async throws {
         let appRegistry = await MainActor.run { (NSApp.delegate as? AppDelegate)?.registry }
         let registry = try XCTUnwrap(appRegistry, "tests run inside the app")
@@ -60,7 +112,7 @@ final class RichTextPDFTests: XCTestCase {
             if case .converter(let converter) = entry { return converter.title }
             return nil
         }
-        XCTAssertEqual(titles, ["Plain Text", "HTML", "Word", "PDF"])
+        XCTAssertEqual(titles, ["Plain Text", "HTML", "Word", "Markdown", "PDF"])
     }
 }
 
@@ -141,7 +193,7 @@ final class MilestoneFourMenuTests: XCTestCase {
         try Data().write(to: movie) // the menu only looks at the type
         let model = ConversionMenuModel(converters: ConverterRegistry.standard.converters(for: [try InputFile(url: movie)]))
         XCTAssertEqual(titles(model.formats), [
-            "MP4", "MP4 (HEVC)", "MOV", "GIF", "Audio: M4A, WAV, AIFF, FLAC", "More Formats: MOV (ProRes), M4V",
+            "MP4", "MP4 (HEVC)", "MOV", "GIF", "Audio: M4A, MP3, WAV, AIFF, FLAC", "More Formats: MOV (ProRes), M4V",
         ])
         XCTAssertEqual(titles(model.tools), ["Save Frame", "Compress", "Resize: 4K, 1080p, 720p, 540p", "Remove Audio",
                                              "Remove Metadata", "Archive: ZIP, TAR.GZ, TAR.XZ, 7Z, Apple Archive"])

@@ -47,11 +47,11 @@ final class WelcomeWindowTests: XCTestCase {
         try XCTUnwrap(image.representation(using: .png, properties: [:])).write(to: folder.appendingPathComponent("welcome.png"))
     }
 
-    func testPracticeWheelHasAllThreeRings() throws {
+    func testPracticeWheelHasItsStandardRings() throws {
         let model = RadialMenuModel(registry: .standard)
         model.load([try XCTUnwrap(PracticeWheel.samplePhoto())])
         XCTAssertEqual(model.phase, .ready)
-        for mode in RingMode.allCases {
+        for mode in RingMode.allCases where mode != .favorites {
             model.setMode(mode)
             XCTAssertFalse(model.slices.isEmpty, "\(mode) ring is empty")
         }

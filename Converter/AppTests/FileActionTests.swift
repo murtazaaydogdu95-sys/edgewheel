@@ -113,7 +113,7 @@ final class FileActionTests: XCTestCase {
                                        onPick: { _ in }, onAction: { chosen.append($0.id) })
         let titles = menu.items.map(\.title)
         XCTAssertEqual(Array(titles.prefix(2)), ["Convert 2 files", "No conversion works for all of these files"])
-        XCTAssertEqual(Array(titles.suffix(7)), ["Share…", "Metadata", "Float", "Copy", "Move…", "Copy Path", "Terminal"])
+        XCTAssertEqual(Array(titles.suffix(8)), ["Share…", "Metadata", "Float", "Copy", "Move…", "Rename…", "Copy Path", "Terminal"])
         let share = try XCTUnwrap(menu.items.first { $0.title == "Share…" })
         XCTAssertNotNil(share.action, "the system's Share item opens its share sheet")
         XCTAssertNotNil(share.target, "its picker is kept alive while the menu is open")
@@ -173,7 +173,7 @@ final class FileActionTests: XCTestCase {
         let fake = FakeService()
         let onlyMail = FileAction.available(for: [text]) { $0 == .composeEmail ? fake.make($0) : nil }
         XCTAssertEqual(onlyMail.filter { $0.group != nil }, [.mail, .shareMore])
-        XCTAssertEqual(onlyMail.filter { $0.group == nil }.count, 6, "the other actions always work")
+        XCTAssertEqual(onlyMail.filter { $0.group == nil }.count, 7, "the other actions always work")
 
         let everything = FileAction.available(for: [text]) { fake.make($0) }
         XCTAssertFalse(everything.contains(.photos), "Photos only takes pictures and videos")

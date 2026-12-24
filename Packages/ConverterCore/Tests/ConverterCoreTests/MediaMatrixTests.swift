@@ -1,5 +1,6 @@
 import AVFoundation
 import ImageIO
+import PDFKit
 import XCTest
 @testable import ConverterCore
 
@@ -116,6 +117,10 @@ final class MediaMatrixTests: XCTestCase {
         case is RecognizeTextConverter:
             let text = try String(contentsOf: output, encoding: .utf8)
             return text.contains("Page 1") ? [] : ["recognised \(text.prefix(60).debugDescription)"]
+        case is PDFToWordConverter:
+            let data = try ZipReader(url: output).contents("word/document.xml") ?? Data()
+            let text = try XMLDocument(data: data).stringValue ?? ""
+            return text.contains("Page 1") ? [] : ["text missing; got \(text.prefix(80).debugDescription)"]
         case is VideoToGIFConverter:
             return checkImage(output, type: "com.compuserve.gif", width: sample.width, height: sample.height,
                               frames: VideoToGIFConverter.frameCount(duration: sample.duration, fps: 10))
@@ -126,6 +131,20 @@ final class MediaMatrixTests: XCTestCase {
         case is TextDocumentConverter:
             let text = try await plainText(of: output)
             return text.contains(MediaSamples.phrase) ? [] : ["text missing; got \(text.prefix(80).debugDescription)"]
+        case let converter as SheetConverter:
+            if converter.format == .pdf {
+                let text = PDFDocument(url: output)?.string ?? ""
+                return text.contains(MediaSamples.phrase) && PDFFiles.pageCount(output) == sample.pages ? [] : ["PDF holds \(text.debugDescription)"]
+            }
+            let rows = [["Name", "City"], [MediaSamples.phrase, "Köln"]]
+            var files = [output]
+            if converter.format == .csv, sample.pages > 1 {
+                files = try FileManager.default.contentsOfDirectory(at: output, includingPropertiesForKeys: nil)
+                if files.count != sample.pages { return ["\(files.count) files, expected \(sample.pages)"] }
+            }
+            return try files.flatMap { file in
+                try SheetFiles.read(InputFile(url: file)) { _ in }.sheets.map { $0.rows.map { $0.map(\.text) } }
+            }.allSatisfy { $0 == rows } ? [] : ["other cells"]
         case is PDFTextConverter:
             let text = try String(contentsOf: output, encoding: .utf8)
             return text.contains("Page \(sample.pages) of the \(MediaSamples.phrase)") ? [] : ["text missing"]
@@ -179,7 +198,7 @@ final class MediaMatrixTests: XCTestCase {
         // ADTS records no length at all: AudioToolbox only estimates it from
         // the bit rate, so decode it instead. An ADTS *source* also can't mark
         // its encoder delay, so its decoded audio really is ~0.05 s longer.
-        let duration = format == .aac ? try await AVURLAsset(url: output).load(.duration).seconds : info.duration
+        let duration = format == .aac ? try await AVURLAsset(url: output).load(.duration).seconds : info.duration(ofFormat: format)
         let tolerance = format == .aac || sample.name.hasSuffix(".aac") ? 0.1 : 0.02
         if abs(duration - sample.duration) > tolerance {
             problems.append("duration \(duration), expected \(sample.duration)")
@@ -234,6 +253,14 @@ final class MediaMatrixTests: XCTestCase {
     func plainText(of url: URL) async throws -> String {
         let output = try await Subprocess.run("/usr/bin/textutil", ["-convert", "txt", "-stdout", url.path])
         return String(decoding: output.stdout, as: UTF8.self)
+    }
+}
+
+extension AudioInfo {
+    /// AudioToolbox estimates an MP3's length in whole packets; LAME's tag
+    /// in the first one holds the exact number of samples.
+    func duration(ofFormat format: AudioFormat) -> Double {
+        format == .mp3 ? exactFrames.map { Double($0) / sampleRate } ?? .nan : duration
     }
 }
 

@@ -11,6 +11,8 @@ public struct ImageFormat: Sendable, Hashable {
         /// ImageIO's ICO writer takes at most 6 images, and its ICNS writer
         /// drops 64 px and 1024 px (both probed on macOS 26).
         case icon(sizes: [Int])
+        /// libwebp; ImageIO only reads WebP.
+        case webP
     }
 
     public let id: String
@@ -30,7 +32,7 @@ public struct ImageFormat: Sendable, Hashable {
 
     /// The encoder exists on this system.
     public var isWritable: Bool {
-        writer == .pdf || ImageCodec.writableTypes.contains(typeIdentifier)
+        writer == .pdf || writer == .webP || ImageCodec.writableTypes.contains(typeIdentifier)
     }
 
     /// True if an input of ImageIO type `typeIdentifier` is already this format.
@@ -52,6 +54,10 @@ public struct ImageFormat: Sendable, Hashable {
     public static let avif = ImageFormat(id: "avif", title: "AVIF", typeIdentifier: "public.avif", fileExtension: "avif",
                                          supportsAlpha: true, isLossy: true, supportsAnimation: false, supportsMultiplePages: false,
                                          carriesMetadata: true, isSecondary: false, writer: .imageIO)
+    /// The first frame only of an animation, and without metadata.
+    public static let webp = ImageFormat(id: "webp", title: "WebP", typeIdentifier: "org.webmproject.webp", fileExtension: "webp",
+                                         supportsAlpha: true, isLossy: true, supportsAnimation: false, supportsMultiplePages: false,
+                                         carriesMetadata: false, isSecondary: false, writer: .webP)
     public static let tiff = ImageFormat(id: "tiff", title: "TIFF", typeIdentifier: "public.tiff", fileExtension: "tiff",
                                          supportsAlpha: true, isLossy: false, supportsAnimation: false, supportsMultiplePages: true,
                                          carriesMetadata: true, isSecondary: false, writer: .imageIO)
@@ -81,7 +87,7 @@ public struct ImageFormat: Sendable, Hashable {
                                         carriesMetadata: false, isSecondary: true, writer: .imageIO)
 
     /// Menu order: main ring first, then secondary formats.
-    public static let all: [ImageFormat] = [jpeg, png, heic, avif, tiff, gif, pdf, bmp, jpeg2000, icns, ico, psd, tga]
+    public static let all: [ImageFormat] = [jpeg, png, heic, webp, avif, tiff, gif, pdf, bmp, jpeg2000, icns, ico, psd, tga]
 
     /// The writable format an input already is, for tools that keep the
     /// format (resize, compress). Icons and PDFs aren't reused.

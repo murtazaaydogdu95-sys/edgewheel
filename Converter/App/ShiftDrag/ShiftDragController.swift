@@ -12,6 +12,8 @@ final class ShiftDragController: ObservableObject {
     private let queue: JobQueue
     private let actions: FileActionPerformer?
     private let defaults: UserDefaults
+    /// Told the id of what was chosen on the wheel.
+    var onUse: (String) -> Void = { _ in }
 
     init(queue: JobQueue, registry: ConverterRegistry = .standard, preferred: @escaping () -> [String] = { [] },
          ringKeys: @escaping () -> RingKeys = { .standard }, actions: FileActionPerformer? = nil,
@@ -90,6 +92,7 @@ final class ShiftDragController: ObservableObject {
     #endif
 
     private func run(_ target: RadialMenuModel.Target, on inputs: [InputFile]) {
+        onUse(target.id)
         switch target {
         case .convert(let converter):
             queue.start(converter, on: inputs)

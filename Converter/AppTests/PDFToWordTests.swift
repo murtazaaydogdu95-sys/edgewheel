@@ -112,11 +112,6 @@ final class PDFToWordTests: XCTestCase {
         XCTAssertEqual(paragraphs(result), source)
     }
 
-    func testListItems() {
-        for item in ["• a", "- a", "12. a", "b) a"] { XCTAssertTrue(PDFPageText.startsListItem(item), item) }
-        for other in ["a dog", "2026 was", "-5 degrees", "word"] { XCTAssertFalse(PDFPageText.startsListItem(other), other) }
-    }
-
     // MARK: Pages
 
     func testEveryPageStartsOnANewPage() async throws {
@@ -131,7 +126,7 @@ final class PDFToWordTests: XCTestCase {
         unzip.standardOutput = try FileHandle(forWritingTo: xml)
         try unzip.run()
         unzip.waitUntilExit()
-        let breaks = try String(contentsOf: xml, encoding: .utf8).components(separatedBy: "w:type=\"page\"").count - 1
+        let breaks = try String(contentsOf: xml, encoding: .utf8).components(separatedBy: "<w:pageBreakBefore/>").count - 1
         XCTAssertEqual(breaks, 2)
     }
 
@@ -149,15 +144,63 @@ final class PDFToWordTests: XCTestCase {
 
     // MARK: What can't be converted
 
-    func testEmptyAndScannedPDFs() async throws {
-        try await assertFails(pdf(text(" ")), mentions: "Recognize Text")
+    func testPDFsWithoutAnyReadableText() async throws {
+        try await assertFails(pdf(text(" ")), mentions: "No text found")
 
         let image = try makeImage("scan.png", in: folder)
         let scan = PDFDocument()
         scan.insert(try XCTUnwrap(PDFPage(image: XCTUnwrap(NSImage(contentsOf: image.url)))), at: 0)
         let url = folder.appendingPathComponent("scan.pdf")
         XCTAssertTrue(scan.write(to: url))
-        try await assertFails(InputFile(url: url), mentions: "Recognize Text")
+        try await assertFails(InputFile(url: url), mentions: "No text found")
+    }
+
+    /// A PDF whose pages are pictures of `source`'s pages, like a scanner makes.
+    private func scan(_ source: InputFile, name: String) throws -> PDFDocument {
+        let original = try XCTUnwrap(CGPDFDocument(source.url as CFURL))
+        let url = folder.appendingPathComponent(name)
+        var box = CGRect(x: 0, y: 0, width: 595, height: 842)
+        let pdf = try XCTUnwrap(CGContext(url as CFURL, mediaBox: &box, nil))
+        for number in 1...original.numberOfPages {
+            let bitmap = try XCTUnwrap(CGContext(data: nil, width: 1240, height: 1754, bitsPerComponent: 8, bytesPerRow: 0,
+                                                 space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
+            bitmap.setFillColor(gray: 1, alpha: 1)
+            bitmap.fill(CGRect(x: 0, y: 0, width: 1240, height: 1754))
+            bitmap.scaleBy(x: 1240 / 595, y: 1754 / 842)
+            bitmap.drawPDFPage(try XCTUnwrap(original.page(at: number)))
+            pdf.beginPDFPage(nil)
+            pdf.draw(try XCTUnwrap(bitmap.makeImage()), in: box)
+            pdf.endPDFPage()
+        }
+        pdf.closePDF()
+        let document = try XCTUnwrap(PDFDocument(url: url))
+        XCTAssertEqual((document.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines), "", "a scan has no text of its own")
+        return document
+    }
+
+    func testScannedPagesAreRecognised() async throws {
+        let source = ["Invoice for March", String(repeating: long, count: 4).trimmingCharacters(in: .whitespaces), "Thank you."]
+        let document = try scan(pdf(text(source.joined(separator: "\n\n"))), name: "scan.pdf")
+        // Followed by a page with real text.
+        document.insert(try XCTUnwrap(PDFDocument(url: pdf(text("Typed page"), name: "typed.pdf").url)?.page(at: 0)), at: 1)
+        let mixed = folder.appendingPathComponent("mixed.pdf")
+        XCTAssertTrue(document.write(to: mixed))
+        let result = try await convert(InputFile(url: mixed))
+        let found = paragraphs(result), expected = source + ["Typed page"]
+        XCTAssertEqual(found.map { $0.split(separator: " ").count }, expected.map { $0.split(separator: " ").count },
+                       "wrapped lines join again; pages stay in order")
+        // Recognition may misread a word; the code around it may not lose any.
+        let misread = zip(found.joined(separator: " ").split(separator: " "), expected.joined(separator: " ").split(separator: " "))
+            .filter { $0 != $1 }
+        XCTAssertLessThanOrEqual(misread.count, 2, "\(misread)")
+    }
+
+    func testScansThatForbidCopyingStayRefused() async throws {
+        let document = try scan(pdf(text("Secret plans")), name: "scan.pdf")
+        let url = folder.appendingPathComponent("nocopy.pdf")
+        XCTAssertTrue(document.write(to: url, withOptions: [
+            .ownerPasswordOption: "b", .accessPermissionsOption: PDFAccessPermissions.allowsLowQualityPrinting.rawValue]))
+        try await assertFails(InputFile(url: url), mentions: "doesn't allow")
     }
 
     func testProtectedPDFs() async throws {

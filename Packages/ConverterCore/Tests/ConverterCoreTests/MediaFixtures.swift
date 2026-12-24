@@ -6,7 +6,7 @@ import PDFKit
 
 /// What a generated sample should contain.
 struct SampleFile: CustomStringConvertible {
-    enum Kind { case video, audio, document, pdf, archive }
+    enum Kind { case video, audio, document, sheet, pdf, archive }
 
     let url: URL
     let kind: Kind
@@ -75,6 +75,20 @@ enum MediaSamples {
         let markdown = folder.appendingPathComponent("notes.md")
         try "# \(phrase)\n\nSome *Markdown* text.\n".write(to: markdown, atomically: true, encoding: .utf8)
         samples.append(SampleFile(url: markdown, kind: .document))
+
+        // Tables: CSV, TSV, and Excel with one and two sheets.
+        let table = "Name,City\r\n\(phrase),Köln\r\n"
+        for (name, text) in [("table.csv", table), ("table.tsv", table.replacingOccurrences(of: ",", with: "\t"))] {
+            let url = folder.appendingPathComponent(name)
+            try text.write(to: url, atomically: true, encoding: .utf8)
+            samples.append(SampleFile(url: url, kind: .sheet, pages: 1))
+        }
+        for (name, count) in [("book.xlsx", 1), ("books.xlsx", 2)] {
+            let url = folder.appendingPathComponent(name)
+            let sheets = (1...count).map { Workbook.Sheet(name: "Sheet \($0)", rows: CSV.read(table.replacingOccurrences(of: "\r\n", with: "\n"))) }
+            try ExcelWriter.write(Workbook(sheets: sheets), to: url) { _ in }
+            samples.append(SampleFile(url: url, kind: .sheet, pages: count))
+        }
 
         // PDFs: three Letter pages with real text, and a single page.
         let pdf = folder.appendingPathComponent("report.pdf")

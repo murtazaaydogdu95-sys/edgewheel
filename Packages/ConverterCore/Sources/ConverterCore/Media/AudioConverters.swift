@@ -2,7 +2,7 @@ import AudioToolbox
 import AVFoundation
 import Foundation
 
-/// An audio format Converter can write with AudioToolbox.
+/// An audio format Converter can write: MP3 with LAME, the rest with AudioToolbox.
 public struct AudioFormat: Sendable, Hashable {
     public let id: String
     public let title: String
@@ -16,6 +16,9 @@ public struct AudioFormat: Sendable, Hashable {
 
     public static let m4a = AudioFormat(id: "m4a", title: "M4A", fileExtension: "m4a", fileType: kAudioFileM4AType,
                                         formatID: kAudioFormatMPEG4AAC, typeIdentifier: "com.apple.m4a-audio",
+                                        isLossless: false, isSecondary: false)
+    public static let mp3 = AudioFormat(id: "mp3", title: "MP3", fileExtension: "mp3", fileType: kAudioFileMP3Type,
+                                        formatID: kAudioFormatMPEGLayer3, typeIdentifier: "public.mp3",
                                         isLossless: false, isSecondary: false)
     public static let alac = AudioFormat(id: "alac", title: "M4A Lossless", fileExtension: "m4a", fileType: kAudioFileM4AType,
                                          formatID: kAudioFormatAppleLossless, typeIdentifier: "com.apple.m4a-audio",
@@ -36,10 +39,10 @@ public struct AudioFormat: Sendable, Hashable {
                                         formatID: kAudioFormatLinearPCM, typeIdentifier: "com.apple.coreaudio-format",
                                         isLossless: true, isSecondary: true)
 
-    public static let all: [AudioFormat] = [m4a, alac, wav, aiff, flac, aac, caf]
+    public static let all: [AudioFormat] = [m4a, mp3, alac, wav, aiff, flac, aac, caf]
 
     /// The encoder exists on this system.
-    var isEncodable: Bool { AudioEncoders.available.contains(formatID) }
+    var isEncodable: Bool { self == .mp3 || AudioEncoders.available.contains(formatID) }
 
     /// File format description for `channels` at `sampleRate`, keeping up
     /// to 24 bits of the source's depth for lossless formats.
@@ -210,21 +213,22 @@ enum AudioExport {
     /// `exactLength` is the source's sample rate and true frame count, when
     /// known. AVFoundation decodes FLAC in whole 4608-frame blocks, so
     /// without it the output would gain up to 0.1 s of silence at the end.
+    /// `range` limits the export to part of the sound.
     static func run(from source: URL, to destination: URL, format: AudioFormat, sourceBits: Int,
-                    exactLength: (sampleRate: Double, frames: Int64)? = nil,
+                    exactLength: (sampleRate: Double, frames: Int64)? = nil, range: CMTimeRange? = nil,
                     bitRate: Int, progress: ProgressHandler) async throws {
         let asset = AVURLAsset(url: source)
         let tracks = try await asset.loadTracks(withMediaType: .audio)
         guard let first = tracks.first else {
             throw ConversionError.unsupported("\(source.lastPathComponent) has no sound.")
         }
-        let duration = try await asset.load(.duration).seconds
+        let duration = if let range { range.duration.seconds } else { try await asset.load(.duration).seconds }
         guard let sourceFormat = try await first.load(.formatDescriptions).first
             .flatMap({ CMAudioFormatDescriptionGetStreamBasicDescription($0)?.pointee }) else {
             throw ConversionError.unreadableInput(source)
         }
 
-        // AAC tops out at 48 kHz; keep it to stereo.
+        // AAC and MP3 top out at 48 kHz; keep them to stereo.
         var settings: [String: Any] = [
             AVFormatIDKey: kAudioFormatLinearPCM,
             AVLinearPCMBitDepthKey: 32,
@@ -232,7 +236,7 @@ enum AudioExport {
             AVLinearPCMIsBigEndianKey: false,
             AVLinearPCMIsNonInterleaved: false,
         ]
-        if format.formatID == kAudioFormatMPEG4AAC {
+        if format.formatID == kAudioFormatMPEG4AAC || format == .mp3 {
             if sourceFormat.mSampleRate > 48_000 { settings[AVSampleRateKey] = 48_000 }
             if sourceFormat.mChannelsPerFrame > 2 {
                 var layout = AudioChannelLayout()
@@ -247,11 +251,13 @@ enum AudioExport {
         output.alwaysCopiesSampleData = false
         guard reader.canAdd(output) else { throw ConversionError.encoderFailed("can't read this audio") }
         reader.add(output)
+        if let range { reader.timeRange = range }
         guard reader.startReading() else {
             throw ConversionError.encoderFailed(reader.error?.localizedDescription ?? "can't read this audio")
         }
 
         var file: ExtAudioFileRef?
+        var mp3: MP3Writer?
         defer {
             if let file { ExtAudioFileDispose(file) }
             if reader.status == .reading { reader.cancelReading() }
@@ -263,14 +269,20 @@ enum AudioExport {
 
         while let sample = output.copyNextSampleBuffer() {
             try Task.checkCancellation()
-            if file == nil {
+            if file == nil, mp3 == nil {
                 // Create the file once the decoded format is known.
                 guard let pcm = CMSampleBufferGetFormatDescription(sample)
                     .flatMap({ CMAudioFormatDescriptionGetStreamBasicDescription($0)?.pointee }) else {
                     throw ConversionError.encoderFailed("unknown decoded audio format")
                 }
-                file = try makeFile(at: destination, format: format, pcm: pcm, sourceBits: sourceBits, bitRate: bitRate,
-                                    seconds: duration)
+                if format == .mp3 {
+                    let channels = Int(pcm.mChannelsPerFrame)
+                    mp3 = try MP3Writer(url: destination, sampleRate: pcm.mSampleRate, channels: channels,
+                                        kbps: channels == 1 ? bitRate / 2 : bitRate)
+                } else {
+                    file = try makeFile(at: destination, format: format, pcm: pcm, sourceBits: sourceBits, bitRate: bitRate,
+                                        seconds: duration)
+                }
                 bytesPerFrame = pcm.mBytesPerFrame
                 totalFrames = max(1, duration * pcm.mSampleRate)
                 if let exactLength {
@@ -284,19 +296,27 @@ enum AudioExport {
                 sample, bufferListSizeNeededOut: nil, bufferListOut: &buffers,
                 bufferListSize: MemoryLayout<AudioBufferList>.size, blockBufferAllocator: nil,
                 blockBufferMemoryAllocator: nil, flags: 0, blockBufferOut: &block)
-            guard status == noErr, let file else { throw ConversionError.encoderFailed("can't read audio samples (\(status))") }
+            guard status == noErr else { throw ConversionError.encoderFailed("can't read audio samples (\(status))") }
             // Interleaved PCM: a shorter write uses the start of the buffer.
             // ExtAudioFile goes by the buffer's byte size, so trim that too.
             let frames = UInt32(min(Double(CMSampleBufferGetNumSamples(sample)), frameLimit - framesWritten))
             guard frames > 0 else { break }
             buffers.mBuffers.mDataByteSize = min(buffers.mBuffers.mDataByteSize, frames * bytesPerFrame)
-            try check(ExtAudioFileWrite(file, frames, &buffers), "writing \(format.title)")
+            if let mp3, let samples = buffers.mBuffers.mData {
+                try mp3.write(samples.assumingMemoryBound(to: Float.self), frames: Int(frames))
+            } else if let file {
+                try check(ExtAudioFileWrite(file, frames, &buffers), "writing \(format.title)")
+            }
             framesWritten += Double(frames)
             progress(min(0.99, framesWritten / totalFrames))
         }
         try Task.checkCancellation()
         guard reader.status == .completed || framesWritten >= frameLimit else {
             throw ConversionError.encoderFailed(reader.error?.localizedDescription ?? "reading stopped early")
+        }
+        if let mp3 {
+            try mp3.finish()
+            return
         }
         guard let finished = file else { throw ConversionError.unsupported("\(source.lastPathComponent) has no sound.") }
         file = nil

@@ -84,6 +84,6 @@ struct ConvertToPDFIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<[IntentFile]> {
-        .result(value: try await IntentConversion.run(files, firstOf: ["image.pdf", "document.pdf"], label: "Convert to PDF"))
+        .result(value: try await IntentConversion.run(files, firstOf: ["image.pdf", "document.pdf", "sheet.pdf"], label: "Convert to PDF"))
     }
 }

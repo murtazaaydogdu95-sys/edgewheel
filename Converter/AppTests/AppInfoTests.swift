@@ -24,10 +24,12 @@ final class AppInfoTests: XCTestCase {
         }
     }
 
-    func testAppCarriesBothLicenses() throws {
+    func testAppCarriesAllLicenses() throws {
         let text = try String(contentsOf: XCTUnwrap(AppInfo.noticesURL), encoding: .utf8)
         XCTAssertTrue(text.contains("Copyright (c) 2026 Jonathan Lotan"))
         XCTAssertTrue(text.contains("Copyright (c) 2026 Apurv Gupta"))
+        XCTAssertTrue(text.contains("Copyright (c) 2010, Google Inc."))
+        XCTAssertTrue(text.contains("GNU LIBRARY GENERAL PUBLIC LICENSE"))
         XCTAssertEqual(text.components(separatedBy: "Permission is hereby granted").count - 1, 2)
         XCTAssertEqual(text.components(separatedBy: "THE SOFTWARE IS PROVIDED \"AS IS\"").count - 1, 2)
     }

@@ -274,6 +274,28 @@ public struct RecognizeTextConverter: Converter {
 
     /// Lines of text, top to bottom.
     static func recognize(_ image: CGImage) throws -> String {
+        try lines(in: image).map(\.text).joined(separator: "\n")
+    }
+
+    /// One recognised line, with its place on the page in points, y up.
+    public struct Line: Sendable {
+        public let text: String
+        public let frame: CGRect
+    }
+
+    /// The lines on a page of a PDF, read from how the page looks.
+    public static func lines(on page: CGPDFPage) throws -> [Line] {
+        let dpi = 200.0
+        let image = try PDFToImagesConverter.render(page, dpi: dpi, opaque: true)
+        let width = Double(image.width) * 72 / dpi, height = Double(image.height) * 72 / dpi
+        return try lines(in: image).map { text, box in
+            Line(text: text, frame: CGRect(x: box.minX * width, y: box.minY * height,
+                                           width: box.width * width, height: box.height * height))
+        }
+    }
+
+    /// Text with its box as fractions of the image, top to bottom.
+    private static func lines(in image: CGImage) throws -> [(text: String, box: CGRect)] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true
@@ -285,7 +307,7 @@ public struct RecognizeTextConverter: Converter {
                 ? $0.boundingBox.midY > $1.boundingBox.midY
                 : $0.boundingBox.minX < $1.boundingBox.minX
         }
-        return observations.compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
+        return observations.compactMap { line in line.topCandidates(1).first.map { ($0.string, line.boundingBox) } }
     }
 }
 

@@ -1,0 +1,6 @@
+The encoder from libwebp 1.6.0, unmodified: `src/enc`, `src/dsp`, `src/utils`, `src/webp`, the headers of
+`src/dec`, and `sharpyuv`. Left out: decoding, and the code for other processors than Apple silicon.
+`include/CWebP.h` was added.
+
+Source: https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz
+SHA-256: e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564

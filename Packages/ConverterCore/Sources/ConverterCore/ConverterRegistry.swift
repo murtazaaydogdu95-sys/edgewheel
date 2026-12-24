@@ -15,7 +15,7 @@ public struct ConverterRegistry: Sendable {
     }
 
     public static let standard = ConverterRegistry(
-        ImageConverters.all + MediaConverters.all + DocumentConverters.all + ArchiveConverters.all)
+        ImageConverters.all + MediaConverters.all + DocumentConverters.all + SheetConverters.all + ArchiveConverters.all + [PDFToWordConverter()])
 
     public func converter(id: String) -> (any Converter)? {
         available.first { $0.id == id }

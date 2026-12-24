@@ -123,13 +123,13 @@ struct RadialMenuView: View {
         context.fill(disc, with: .color(Color.primary.opacity(cancelling ? 0.14 : 0.05)))
         context.stroke(disc, with: .color(contrast == .increased ? edge : divider), lineWidth: 1)
 
-        // The ring's name with its key, and dots showing where it sits among the three.
+        // The ring's name with its key, and dots showing where it sits among the others.
         let keyGlyph = model.ringKeys().key(for: model.mode).map { "\($0.symbol) " } ?? ""
         let ringLabel = context.resolve(Text(keyGlyph + model.mode.title.uppercased())
             .font(.system(size: 8.5 * Self.scale, weight: .bold)).tracking(0.8).foregroundColor(.secondary))
         context.draw(ringLabel, at: CGPoint(x: center.x, y: center.y - r + 13 * Self.scale))
         for (index, mode) in RingMode.wheelOrder.enumerated() {
-            let x = center.x + CGFloat(index - 1) * 9 * Self.scale
+            let x = center.x + (CGFloat(index) - CGFloat(RingMode.wheelOrder.count - 1) / 2) * 9 * Self.scale
             let dot = Path(ellipseIn: CGRect(x: x - 2.5 * Self.scale, y: center.y + r - 15 * Self.scale,
                                           width: 5 * Self.scale, height: 5 * Self.scale))
             context.fill(dot, with: .color(mode == model.mode ? highlight : Color.secondary.opacity(0.35)))

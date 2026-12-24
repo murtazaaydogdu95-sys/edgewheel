@@ -13,7 +13,8 @@ public struct AudioInfo: Sendable, Hashable {
     public let bitsPerSample: Int
     public let duration: Double
     /// Exact length in frames when the file records it (PCM, or a packet
-    /// table as in FLAC and M4A); nil when it's only an estimate (MP3, ADTS).
+    /// table as in FLAC and M4A), or a LAME tag in an MP3;
+    /// nil when it's only an estimate (other MP3s, ADTS).
     public let exactFrames: Int64?
     /// Bytes of sound alone, without the container, tags or cover art; nil
     /// when the file doesn't say.

@@ -273,11 +273,12 @@ final class RingKeysTests: XCTestCase {
     }
 
     func testRingsWrapAround() {
-        XCTAssertEqual(RingMode.wheelOrder, [.actions, .tools, .formats], "Actions first, Convert last")
+        XCTAssertEqual(RingMode.wheelOrder, [.actions, .tools, .formats, .favorites], "Favorites is one step from Convert")
         XCTAssertEqual(RingMode.actions.advanced(by: 1), .tools)
         XCTAssertEqual(RingMode.tools.advanced(by: 1), .formats)
-        XCTAssertEqual(RingMode.formats.advanced(by: 1), .actions)
-        XCTAssertEqual(RingMode.actions.advanced(by: -1), .formats)
+        XCTAssertEqual(RingMode.formats.advanced(by: 1), .favorites)
+        XCTAssertEqual(RingMode.favorites.advanced(by: 1), .actions)
+        XCTAssertEqual(RingMode.actions.advanced(by: -1), .favorites)
     }
 }
 

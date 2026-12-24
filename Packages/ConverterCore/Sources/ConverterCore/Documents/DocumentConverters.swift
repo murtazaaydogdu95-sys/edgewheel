@@ -4,7 +4,7 @@ import ImageIO
 import PDFKit
 import UniformTypeIdentifiers
 
-/// A text document format `textutil` can write.
+/// A text document format Converter can write.
 public struct TextFormat: Sendable, Hashable {
     public let id: String
     public let title: String
@@ -22,12 +22,15 @@ public struct TextFormat: Sendable, Hashable {
                                         typeIdentifier: "public.html", isSecondary: false)
     public static let docx = TextFormat(id: "docx", title: "Word", textutilName: "docx", fileExtension: "docx",
                                         typeIdentifier: "org.openxmlformats.wordprocessingml.document", isSecondary: false)
+    /// Written here rather than by `textutil`, which has no Markdown.
+    public static let markdown = TextFormat(id: "md", title: "Markdown", textutilName: "", fileExtension: "md",
+                                            typeIdentifier: "net.daringfireball.markdown", isSecondary: false)
     public static let doc = TextFormat(id: "doc", title: "Word 97", textutilName: "doc", fileExtension: "doc",
                                        typeIdentifier: "com.microsoft.word.doc", isSecondary: true)
     public static let odt = TextFormat(id: "odt", title: "OpenDocument", textutilName: "odt", fileExtension: "odt",
                                        typeIdentifier: "org.oasis-open.opendocument.text", isSecondary: true)
 
-    public static let all: [TextFormat] = [txt, rtf, html, docx, doc, odt]
+    public static let all: [TextFormat] = [txt, rtf, html, docx, markdown, doc, odt]
 }
 
 /// Which files count as text documents (what `textutil` and the Cocoa text
@@ -48,10 +51,55 @@ public enum TextDocuments {
         return type.conforms(to: .plainText) && !type.conforms(to: .sourceCode)
             && !type.conforms(to: .delimitedText) && !type.conforms(to: .script)
     }
+
+    static func isMarkdown(_ input: InputFile) -> Bool {
+        input.contentType.identifier == TextFormat.markdown.typeIdentifier
+            || ["md", "markdown", "mdown", "mkd"].contains(input.url.pathExtension.lowercased())
+    }
+
+    /// What to give `textutil` for this file: the file itself, or for
+    /// Markdown a web page of it, written in `folder`.
+    public static func textutilSource(for input: InputFile, in folder: URL) throws -> URL {
+        guard isMarkdown(input) else { return input.url }
+        let page = folder.appendingPathComponent("markdown-\(UUID().uuidString).html")
+        let html = HTMLWriter.write(try MarkdownReader.read(TextFile.read(input.url)), title: title(of: input),
+                                    for: .textutil(folder: input.url.deletingLastPathComponent()))
+        try Data(html.utf8).write(to: page)
+        return page
+    }
+
+    static func title(of input: InputFile) -> String { input.url.deletingPathExtension().lastPathComponent }
+
+    /// The structure of a rich text document, for Markdown.
+    static func structure(of input: InputFile, scratch: URL) async throws -> RichDocument {
+        let type = input.contentType
+        if type.identifier == TextFormat.docx.typeIdentifier { return try WordReader.read(input.url) }
+        if type.conforms(to: .html) { return try HTMLReader.read(webPage(input.url)) }
+        let page = scratch.appendingPathComponent("page-\(UUID().uuidString).html")
+        defer { try? FileManager.default.removeItem(at: page) }
+        try await Subprocess.run("/usr/bin/textutil", ["-convert", "html", "-encoding", "UTF-8", "-output", page.path, input.url.path])
+        return try HTMLReader.read(TextFile.read(page))
+    }
+
+    /// A web page's text, in the encoding it names if that isn't UTF-8.
+    private static func webPage(_ url: URL) throws -> String {
+        let data = try Data(contentsOf: url)
+        let start = String(decoding: data.prefix(2048), as: UTF8.self)
+        if String(data: data, encoding: .utf8) == nil,
+           let match = start.range(of: "(?i)charset=[\"']?[\\w-]+", options: .regularExpression) {
+            let name = start[match].dropFirst(8).trimmingCharacters(in: CharacterSet(charactersIn: "\"'"))
+            let encoding = CFStringConvertIANACharSetNameToEncoding(name as CFString)
+            if encoding != kCFStringEncodingInvalidId,
+               let text = String(data: data, encoding: .init(rawValue: CFStringConvertEncodingToNSStringEncoding(encoding))) { return text }
+        }
+        return TextFile.decode(data)
+    }
 }
 
 /// Text document → another text format with the system `textutil` tool,
 /// in a subprocess (its HTML importer would otherwise need the main thread).
+/// Markdown is read and written here, so its headings, lists, tables and
+/// links become real ones.
 public struct TextDocumentConverter: Converter {
     public let format: TextFormat
 
@@ -67,7 +115,7 @@ public struct TextDocumentConverter: Converter {
 
     public func accepts(_ input: InputFile) -> Bool {
         guard TextDocuments.isTextDocument(input) else { return false }
-        if format == .txt { return !input.contentType.conforms(to: .plainText) }
+        if format == .txt || format == .markdown { return !input.contentType.conforms(to: .plainText) }
         return input.contentType.identifier != format.typeIdentifier
     }
 
@@ -76,9 +124,27 @@ public struct TextDocumentConverter: Converter {
     }
 
     public func convert(_ input: InputFile, to destination: URL, options: ConversionOptions, progress: ProgressHandler) async throws {
+        let folder = destination.deletingLastPathComponent()
+        if format == .markdown {
+            let text = MarkdownWriter.write(try await TextDocuments.structure(of: input, scratch: folder))
+            guard !text.isEmpty else { throw ConversionError.nothingToDo("\(input.url.lastPathComponent) has no text.") }
+            try Data(text.utf8).write(to: destination)
+            return
+        }
+        if TextDocuments.isMarkdown(input), format == .html || format == .docx {
+            let document = try MarkdownReader.read(TextFile.read(input.url)), title = TextDocuments.title(of: input)
+            if format == .html {
+                try Data(HTMLWriter.write(document, title: title, for: .page).utf8).write(to: destination)
+            } else {
+                try WordWriter.write(document, title: title, folder: input.url.deletingLastPathComponent(), to: destination)
+            }
+            return
+        }
+        let source = try TextDocuments.textutilSource(for: input, in: folder)
+        defer { if source != input.url { try? FileManager.default.removeItem(at: source) } }
         var arguments = ["-convert", format.textutilName]
         if format == .txt || format == .html { arguments += ["-encoding", "UTF-8"] }
-        arguments += ["-output", destination.path, input.url.path]
+        arguments += ["-output", destination.path, source.path]
         try await Subprocess.run("/usr/bin/textutil", arguments)
     }
 }
