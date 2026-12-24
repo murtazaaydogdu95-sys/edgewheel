@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (24 December 2026)
 
 - Started from Swivel 1.0.0 (`acc93dd`) under a new name, bundle ID and icon.
 - In Finder, holding Shift while pressing a file for 0.4 seconds opens the wheel.

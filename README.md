@@ -38,6 +38,15 @@ dragging first and then tap Shift. Everything happens on your Mac; there is no n
   gives plain text and can misread a word. Password-protected and copy-protected PDFs are refused
   with an explanation.
 
+## Install
+
+You need a Mac with Apple silicon (M1 or later) and macOS 13 or later.
+
+1. Download `EdgeWheel-1.0.0.dmg` from the
+   [latest release](https://github.com/murtazaaydogdu95-sys/edgewheel/releases/latest).
+2. Open it and drag EdgeWheel to Applications.
+3. Open EdgeWheel. It lives in the menu bar and has no Dock icon.
+
 ## Permissions
 
 EdgeWheel asks for nothing at launch. Each part can be turned on or off by itself in Settings.
@@ -66,6 +75,7 @@ You need an Apple silicon Mac, Xcode 26 or later and
 | `make run` | Builds and opens the app |
 | `make test` | Runs all tests |
 | `make cli` | Builds the `edgewheel` command and prints its path |
+| `make release` | Builds, signs, notarizes and packs the download; needs a Developer ID |
 | `make clean` | Removes the build output |
 
 Builds are signed ad hoc. To use your own certificate, see
