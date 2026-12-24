@@ -6,8 +6,6 @@ build/
 xcuserdata/
 .DS_Store
 
-# Local Claude Code permissions for this folder
-.claude/settings.local.json
 
 # Signing identity of whoever builds; never commit it
 Signing.local.xcconfig

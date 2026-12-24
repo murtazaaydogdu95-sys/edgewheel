@@ -94,12 +94,13 @@ enum MarkdownWriter {
                 // Marks must touch the words they apply to.
                 let core = inline.text.trimmingCharacters(in: .whitespaces)
                 guard !core.isEmpty else { result += inline.text; continue }
-                let lead = inline.text.prefix { $0.isWhitespace }, trail = inline.text.reversed().prefix { $0.isWhitespace }
+                let lead = String(inline.text.prefix { $0.isWhitespace })
+                let trail = String(inline.text.reversed().prefix { $0.isWhitespace }.reversed())
                 var text = inline.style.code ? codeSpan(core) : escaped(core)
                 if inline.style.strikethrough { text = "~~\(text)~~" }
                 if inline.style.italic { text = "*\(text)*" }
                 if inline.style.bold { text = "**\(text)**" }
-                result += lead + linked(text, inline.style.link) + String(trail)
+                result += "\(lead)\(linked(text, inline.style.link))\(trail)"
             }
         }
         return result
